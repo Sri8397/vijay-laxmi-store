@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Vijay Laxmi</string>
-    <color name="icon_back">#3A1410</color>
+    <color name="icon_back">#4A0608</color>
     <style name="Theme.Shop" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>
