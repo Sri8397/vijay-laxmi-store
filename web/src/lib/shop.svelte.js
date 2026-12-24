@@ -1,0 +1,84 @@
+// The products, the signed-in customer and the cart.
+import { api } from "./api.js";
+import { navigate } from "./router.svelte.js";
+
+export const LOGO =
+  "https://customer-assets-m6fa6gv7.emergentagent.net/job_vijya-groceries/artifacts/9qe1o27z_abc94c6a-1f3a-4b84-8052-a38f734c0a0e.png";
+export const PHONE = "+91 80840 22071";
+export const TEL = "tel:+918084022071";
+export const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
+
+export const catalog = $state({ products: [], loaded: false, error: "" });
+export const session = $state({ user: null, ready: false });
+
+export async function loadProducts() {
+  try {
+    catalog.products = await api("/products");
+    catalog.error = "";
+    catalog.loaded = true;
+  } catch (e) {
+    catalog.error = e.message;
+  }
+}
+
+export async function loadSession() {
+  try {
+    session.user = (await api("/auth/me")).user;
+  } catch {
+    session.user = null;
+  }
+  session.ready = true;
+}
+
+export async function signOut() {
+  await api("/auth/logout", { method: "POST" }).catch(() => {});
+  navigate("/", { replace: true });
+  session.user = null;
+}
+
+function readCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("cart"));
+    return Array.isArray(saved) ? saved.filter((l) => l && l.id && l.qty > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
+export const cart = $state({ lines: readCart() });
+
+function keep() {
+  try {
+    localStorage.setItem("cart", JSON.stringify(cart.lines));
+  } catch {
+    // The cart then lasts until the page is closed.
+  }
+}
+
+/** Cart lines with their products; lines for products no longer sold drop out. */
+export const cartItems = () =>
+  cart.lines.flatMap((line) => {
+    const product = catalog.products.find((p) => p.id === line.id);
+    return product ? [{ ...line, product }] : [];
+  });
+
+export const cartCount = () => cart.lines.reduce((sum, l) => sum + l.qty, 0);
+export const cartTotal = () => cartItems().reduce((sum, l) => sum + l.qty * l.product.price, 0);
+
+export function setQty(id, qty, max = 99) {
+  const next = Math.min(qty, max, 99);
+  const index = cart.lines.findIndex((l) => l.id === id);
+  if (next < 1) {
+    if (index >= 0) cart.lines.splice(index, 1);
+  } else if (index >= 0) cart.lines[index].qty = next;
+  else cart.lines.push({ id, qty: next });
+  keep();
+}
+
+export const addToCart = (product) =>
+  setQty(product.id, (cart.lines.find((l) => l.id === product.id)?.qty || 0) + 1, product.stock);
+
+export function clearCart() {
+  cart.lines = [];
+  keep();
+}

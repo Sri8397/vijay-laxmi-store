@@ -1,0 +1,57 @@
+# Vijay Laxmi Oil & Flour Mill
+
+Online shop for the mill in Patratu, Jharkhand: oils, flours and spices, with home delivery or store pickup, in English and Hindi, by day or night.
+
+**Stack:** Svelte 5 with Vite, a plain Node.js server with no framework, and [Turso](https://turso.tech) (hosted SQLite) as the database.
+
+## Run it
+
+Node.js 22.13 or newer.
+
+```sh
+npm install
+cp .env.example .env    # set the admin email and password
+npm start               # builds, then serves; reads .env
+```
+
+Open <http://127.0.0.1:3600>. Without Turso settings the data is kept in `saved/shop.db`.
+
+`npm test` checks ordering, stock, accounts and the admin, and needs no network.
+
+## Before you open the shop
+
+- **Check the oil prices.** Mustard oil (₹220) comes from the mill's preview site. Groundnut, flaxseed, yellow mustard and sesame come from labels in an older shelf photo, so they may be out of date. All are listed as 1 L with a stock of 50.
+- **The 5 L sizes, virgin coconut oil and almond oil have sample prices** and are shown. Correct or hide them at `/admin`, which has its own sign in.
+- **500 ml coconut oil, flours and spices are hidden.** Their prices are samples. Edit each in the Admin dashboard, then tick Active.
+- **Photos:** the oil photos in `web/static/products` show the old price stickers. The logo and mustard bottle load from the preview site's file host.
+
+## Put it online
+
+1. Create a free account at [turso.tech](https://turso.tech) and a database near India.
+2. Copy the database URL (`libsql://…`) and create a token for it.
+3. On [Render](https://render.com), choose **New**, **Blueprint**, pick this repository, and enter the Turso URL and token, and an admin email and password.
+
+Turso's free plan (December 2026): 5 GB, 500 million rows read and 10 million written a month, no card. Render's free server sleeps after 15 minutes without visitors and takes about a minute to wake; the data is safe in Turso.
+
+## Android app (Play Store)
+
+The app is this site, installed: there is no second codebase. Changes to the site reach the app without a new upload.
+
+1. Put the site online (above). Note its address.
+2. Open [PWABuilder](https://www.pwabuilder.com), enter the address, choose **Package for stores**, then **Android**. Pick a package ID such as `in.vijaylaxmi.shop` and download the package. Keep the signing key and its passwords safe: updates need them.
+3. In Play Console, create the app and upload the `.aab` file.
+4. In Play Console under **App integrity**, copy the SHA-256 of the app signing key. Set `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` on the host (add the upload key's SHA-256 too, separated by a comma, to test the downloaded APK). Without this the app shows a browser bar.
+5. Store listing: privacy policy `https://your-site/privacy`, and the same page for account deletion. Play also asks for screenshots, a 512 px icon (`web/static/icon-512.png`), a 1024 × 500 banner and the data safety form.
+
+A personal developer account created after 13 November 2023 must first run a [closed test with 12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465) before going live.
+
+## What it does
+
+| | |
+| --- | --- |
+| Customers | Sign up, cart, checkout, order history, cancel before the mill confirms |
+| Delivery | Free within 2 km (the customer confirms this), 7–8 PM; after 5 PM or on Sunday it goes the next working day |
+| Payment | Cash on delivery or at pickup. No online payment |
+| Admin | Orders (confirm, send out, complete, cancel) and products (add, edit, hide, delete) |
+
+There is no password reset and no order notification yet: check the dashboard for new orders.

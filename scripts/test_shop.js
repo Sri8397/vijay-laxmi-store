@@ -1,0 +1,239 @@
+"use strict";
+
+/**
+ * Orders, accounts and the admin, end to end against a running server: once on a
+ * database file and once through the Turso client, against a stand-in that
+ * speaks the same HTTP protocol.  Needs no network.
+ */
+
+const assert = require("assert/strict");
+const crypto = require("crypto");
+const fs = require("fs");
+const http = require("http");
+const os = require("os");
+const path = require("path");
+const { spawn } = require("child_process");
+const { DatabaseSync } = require("node:sqlite");
+const { deliveryDate } = require("../lib/orders");
+
+/** Just enough of Turso's /v2/pipeline: one connection, batons, execute and close. */
+function fakeTurso(token) {
+  const sqlite = new DatabaseSync(":memory:");
+  let holder = null; // The baton of the open transaction.
+  const cell = (v) => (v === null ? { type: "null" } : typeof v === "number" ? { type: "integer", value: String(v) } : { type: "text", value: v });
+  return http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      if (req.headers.authorization !== `Bearer ${token}`) return res.writeHead(401).end();
+      const { baton, requests } = JSON.parse(raw);
+      const stream = baton || crypto.randomUUID();
+      let open = true;
+      const results = requests.map(({ type, stmt }) => {
+        if (type === "close") {
+          open = false;
+          return { type: "ok", response: { type: "close" } };
+        }
+        try {
+          if (holder && holder !== stream && !/^\s*select/i.test(stmt.sql)) throw new Error("database is locked");
+          const args = stmt.args.map((a) => (a.type === "null" ? null : a.type === "text" ? a.value : Number(a.value)));
+          const statement = sqlite.prepare(stmt.sql);
+          let rows = [];
+          let cols = [];
+          let changes = 0;
+          if (/^\s*select/i.test(stmt.sql)) {
+            const found = statement.all(...args);
+            cols = Object.keys(found[0] || {}).map((name) => ({ name }));
+            rows = found.map((row) => Object.values(row).map(cell));
+          } else changes = Number(statement.run(...args).changes);
+          if (/^BEGIN/i.test(stmt.sql)) holder = stream;
+          if (/^(COMMIT|ROLLBACK)/i.test(stmt.sql)) holder = null;
+          return { type: "ok", response: { type: "execute", result: { cols, rows, affected_row_count: changes } } };
+        } catch (error) {
+          return { type: "error", error: { message: error.message } };
+        }
+      });
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ baton: open ? stream : null, base_url: null, results }));
+    });
+  });
+}
+
+const listen = (server) => new Promise((done) => server.listen(0, "127.0.0.1", () => done(server.address().port)));
+
+async function freePort() {
+  const server = http.createServer();
+  const port = await listen(server);
+  server.close();
+  return port;
+}
+
+async function startShop(env) {
+  const port = await freePort();
+  const child = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
+    env: { PATH: process.env.PATH, PORT: String(port), ...env },
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  await new Promise((done, fail) => {
+    child.stdout.on("data", (d) => String(d).includes("shop on") && done());
+    child.on("exit", (code) => fail(new Error(`server stopped with ${code}`)));
+  });
+  return { child, base: `http://127.0.0.1:${port}` };
+}
+
+function visitor(base) {
+  let cookie = "";
+  return async (method, url, body, expected = 200, type = "application/json") => {
+    const response = await fetch(base + url, {
+      method,
+      headers: { cookie, ...(method === "GET" ? {} : { "Content-Type": type }) },
+      body: method === "GET" ? undefined : JSON.stringify(body || {}),
+    });
+    const set = response.headers.get("set-cookie");
+    if (set) cookie = set.split(";")[0];
+    const text = await response.text();
+    assert.equal(response.status, expected, `${method} ${url}: ${text}`);
+    return url.startsWith("/api/") ? JSON.parse(text) : text;
+  };
+}
+
+async function run(name, env) {
+  const adminPassword = crypto.randomBytes(12).toString("hex");
+  const settings = { ADMIN_EMAIL: "admin@shop.test", ADMIN_PASSWORD: adminPassword, ANDROID_PACKAGE: "com.example.shop", ANDROID_CERT_SHA256: "AA:BB", ...env };
+  const { child, base } = await startShop(settings);
+  try {
+    const guest = visitor(base);
+    const customer = visitor(base);
+    const other = visitor(base);
+    const admin = visitor(base);
+
+    const products = await guest("GET", "/api/products");
+    assert.equal(products.length, 12, "hidden products are not sold");
+    const oil = products.find((p) => p.id === "mustard-oil-1l");
+    assert.equal(oil.price, 220);
+
+    await guest("GET", "/api/orders", null, 401);
+    await guest("GET", "/api/admin/orders", null, 401);
+    await guest("POST", "/api/auth/register", { email: "a@shop.test" }, 415, "text/plain");
+
+    const password = crypto.randomBytes(9).toString("hex");
+    const account = { name: "Test Buyer", email: "buyer@shop.test", phone: "98765 43210", password, role: "admin" };
+    const { user } = await customer("POST", "/api/auth/register", account);
+    assert.equal(user.role, "customer", "signing up never makes an admin");
+    assert.ok(!("password" in user));
+    await customer("POST", "/api/auth/register", account, 400);
+    await customer("GET", "/api/admin/orders", null, 403);
+    await guest("POST", "/api/auth/login", { email: account.email, password: "wrong-password" }, 401);
+
+    const order = {
+      method: "delivery", name: "Test Buyer", phone: "9876543210", address: "New Market, Patratu",
+      within2km: true, items: [{ id: oil.id, qty: 2, price: 1 }],
+    };
+    await customer("POST", "/api/orders", { ...order, within2km: false }, 400);
+    await customer("POST", "/api/orders", { ...order, items: [{ id: oil.id, qty: -1 }] }, 400);
+    await customer("POST", "/api/orders", { ...order, items: [] }, 400);
+    // One item too many: nothing at all is taken from stock.
+    await customer("POST", "/api/orders", { ...order, items: [{ id: oil.id, qty: 1 }, { id: "sesame-oil-1l", qty: 99 }] }, 400);
+    const stock = async () => (await guest("GET", "/api/products")).find((p) => p.id === oil.id).stock;
+    assert.equal(await stock(), 50);
+
+    const placed = await customer("POST", "/api/orders", order);
+    assert.equal(placed.number, 1001);
+    assert.equal(placed.total, 440, "the shop's price counts, not the browser's");
+    assert.equal(await stock(), 48);
+
+    await other("POST", "/api/auth/register", { ...account, email: "other@shop.test" });
+    assert.deepEqual(await other("GET", "/api/orders"), []);
+    await other("POST", `/api/orders/${placed.id}/cancel`, null, 404);
+
+    await admin("POST", "/api/auth/login", { email: "admin@shop.test", password: adminPassword });
+    assert.equal((await admin("GET", "/api/admin/orders")).length, 1);
+    await admin("PUT", `/api/admin/orders/${placed.id}`, { status: "delivered" }, 400);
+    await admin("PUT", `/api/admin/orders/${placed.id}`, { status: "confirmed" });
+    await customer("POST", `/api/orders/${placed.id}/cancel`, null, 409);
+    await admin("PUT", `/api/admin/orders/${placed.id}`, { status: "cancelled" });
+    assert.equal(await stock(), 50, "cancelling puts the stock back");
+
+    const second = await customer("POST", "/api/orders", { ...order, method: "pickup" });
+    assert.equal(second.number, 1002);
+    await customer("POST", `/api/orders/${second.id}/cancel`);
+    assert.equal(await stock(), 50);
+
+    const added = await admin("POST", "/api/admin/products", {
+      category: "spice", name: "Haldi <b>", price: "60", weight: "100 g", stock: "5", active: true,
+    });
+    await admin("POST", "/api/admin/products", { ...added, image: "javascript:alert(1)" }, 400);
+    const sesame = products.find((p) => p.id === "sesame-oil-1l");
+    await admin("PUT", `/api/admin/products/${sesame.id}`, sesame); // a local photo is accepted
+    await admin("PUT", `/api/admin/products/${added.id}`, { ...added, active: false });
+    assert.ok(!(await guest("GET", "/api/products")).some((p) => p.id === added.id));
+    await admin("DELETE", `/api/admin/products/${added.id}`);
+    await admin("DELETE", `/api/admin/products/${added.id}`, null, 404);
+
+    await customer("PUT", "/api/profile", { name: "New Name", phone: "9876543210", address: "Patratu" });
+    assert.equal((await customer("GET", "/api/auth/me")).user.name, "New Name");
+    await customer("POST", "/api/auth/logout");
+    await customer("GET", "/api/orders", null, 401);
+
+    // Deleting an account: not with an order open, and the order book keeps no personal details.
+    await customer("POST", "/api/auth/login", { email: account.email, password });
+    const open = await customer("POST", "/api/orders", order);
+    await customer("DELETE", "/api/account", { password }, 400);
+    await customer("POST", `/api/orders/${open.id}/cancel`);
+    await customer("DELETE", "/api/account", { password: "wrong-password" }, 400);
+    await admin("DELETE", "/api/account", { password: adminPassword }, 400);
+    await customer("DELETE", "/api/account", { password });
+    await customer("GET", "/api/orders", null, 401);
+    await guest("POST", "/api/auth/login", { email: account.email, password }, 401);
+    for (const o of await admin("GET", "/api/admin/orders")) {
+      assert.deepEqual([o.name, o.phone, o.address, o.userId], ["Deleted account", "", "", ""]);
+    }
+
+    // Reviews: only after delivery, one per person, and they leave with the account.
+    const buyer = visitor(base);
+    await buyer("POST", "/api/auth/register", { ...account, name: "Asha Devi", email: "asha@shop.test" });
+    const reviews = `/api/products/${oil.id}/reviews`;
+    await guest("POST", reviews, { rating: 5 }, 401);
+    await buyer("POST", reviews, { rating: 5 }, 400);
+    const bought = await buyer("POST", "/api/orders", { ...order, method: "pickup" });
+    for (const status of ["confirmed", "ready", "delivered"]) await admin("PUT", `/api/admin/orders/${bought.id}`, { status });
+    await buyer("POST", reviews, { rating: 6 }, 400);
+    await buyer("POST", reviews, { rating: 4, text: "Good" });
+    await buyer("POST", reviews, { rating: 5, text: "Very good" });
+    const seen = (await guest("GET", reviews)).reviews;
+    assert.deepEqual(seen.map((r) => [r.name, r.rating, r.text, r.mine]), [["Asha", 5, "Very good", false]]);
+    await other("DELETE", `/api/reviews/${seen[0].id}`, null, 404);
+    await buyer("DELETE", "/api/account", { password });
+    assert.deepEqual((await guest("GET", reviews)).reviews, []);
+
+    assert.match(await guest("GET", "/.well-known/assetlinks.json"), /com\.example\.shop/);
+
+    assert.match(await guest("GET", "/sitemap.xml"), /products\/mustard-oil-1l/);
+    console.log(`ok  ${name}`);
+  } finally {
+    child.kill();
+  }
+}
+
+(async () => {
+  // Monday 4 PM, Monday 6 PM and Saturday 6 PM in India.
+  assert.equal(deliveryDate(new Date("2026-12-21T10:30:00Z")), "2026-12-21");
+  assert.equal(deliveryDate(new Date("2026-12-21T12:30:00Z")), "2026-12-22");
+  assert.equal(deliveryDate(new Date("2026-12-26T12:30:00Z")), "2026-12-28");
+  console.log("ok  delivery dates");
+
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "shop-test-"));
+  const token = crypto.randomBytes(12).toString("hex");
+  const turso = fakeTurso(token);
+  try {
+    await run("database file", { SAVED_DIR: temp });
+    const port = await listen(turso);
+    await run("Turso client", { SAVED_DIR: temp, TURSO_DATABASE_URL: `http://127.0.0.1:${port}`, TURSO_AUTH_TOKEN: token });
+  } finally {
+    turso.close();
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

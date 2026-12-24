@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="130" viewBox="0 0 720 130">
+  <!-- Rolling mustard field; the two ends meet so it can repeat. -->
+  <path fill="#8a9a3a" fill-opacity=".22" d="M0 70C90 30 180 30 270 62s190 36 280 4 120-30 170 4v60H0Z"/>
+  <path fill="#c99a06" fill-opacity=".24" d="M0 102c80-30 170-30 260-6s180 26 270-2 140-18 190 8v28H0Z"/>
+  <g fill="#f2b705" fill-opacity=".75">
+    <circle cx="30" cy="96" r="3"/><circle cx="74" cy="84" r="2.5"/><circle cx="128" cy="90" r="3.5"/><circle cx="190" cy="82" r="2.5"/>
+    <circle cx="236" cy="104" r="3"/><circle cx="298" cy="112" r="3.5"/><circle cx="352" cy="104" r="2.5"/><circle cx="410" cy="116" r="3"/>
+    <circle cx="468" cy="100" r="3.5"/><circle cx="520" cy="108" r="2.5"/><circle cx="574" cy="90" r="3"/><circle cx="628" cy="96" r="2.5"/><circle cx="684" cy="92" r="3.5"/>
+  </g>
+</svg>

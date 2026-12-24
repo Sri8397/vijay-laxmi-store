@@ -1,0 +1,29 @@
+# Hosting on Render's free plan: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: vijay-laxmi-store
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      # Render asks for these when you create the service.
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      # Fill in once the app is in Play Console; see README.
+      - key: ANDROID_PACKAGE
+        sync: false
+      - key: ANDROID_CERT_SHA256
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

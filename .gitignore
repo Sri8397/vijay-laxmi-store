@@ -1,0 +1,10 @@
+node_modules/
+dist/
+saved/
+.env
+.DS_Store
+
+# Local AI tooling, not part of the shop.
+.agents/
+.claude/
+skills-lock.json
