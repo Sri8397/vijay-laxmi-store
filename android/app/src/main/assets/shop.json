@@ -1,0 +1,1261 @@
+{
+ "text": {
+  "brand": [
+   "Vijay Laxmi",
+   "विजय लक्ष्मी"
+  ],
+  "tagline": [
+   "Oil & Flour Mill",
+   "तेल एवं आटा मिल"
+  ],
+  "home": [
+   "Home",
+   "होम"
+  ],
+  "shop": [
+   "Shop",
+   "दुकान"
+  ],
+  "contact": [
+   "Contact",
+   "संपर्क"
+  ],
+  "myOrders": [
+   "My Orders",
+   "मेरे ऑर्डर"
+  ],
+  "account": [
+   "Account",
+   "अकाउंट"
+  ],
+  "orders": [
+   "Orders",
+   "ऑर्डर"
+  ],
+  "products": [
+   "Products",
+   "उत्पाद"
+  ],
+  "adminNoOrder": [
+   "The admin account cannot place orders.",
+   "एडमिन खाते से ऑर्डर नहीं किया जा सकता।"
+  ],
+  "signIn": [
+   "Sign In",
+   "साइन इन"
+  ],
+  "signOut": [
+   "Sign Out",
+   "साइन आउट"
+  ],
+  "privacy": [
+   "Privacy and account deletion",
+   "गोपनीयता और अकाउंट हटाना"
+  ],
+  "cart": [
+   "Cart",
+   "कार्ट"
+  ],
+  "heroTitle": [
+   "Fresh oil from our mill in Patratu",
+   "पतरातू की हमारी मिल से ताज़ा तेल"
+  ],
+  "heroSub": [
+   "Cold-pressed oils in 1 L and 5 L sizes. Free home delivery within 2 km, or collect at the mill.",
+   "1 लीटर और 5 लीटर में कोल्ड-प्रेस्ड तेल। 2 किमी के भीतर मुफ़्त होम डिलीवरी, या मिल से ले जाएँ।"
+  ],
+  "shopCta": [
+   "Order now",
+   "ऑर्डर करें"
+  ],
+  "shelfAlt": [
+   "Bottles of oil on the shelf at the mill",
+   "मिल की अलमारी पर तेल की बोतलें"
+  ],
+  "ourProducts": [
+   "Our oils",
+   "हमारे तेल"
+  ],
+  "evening": [
+   "Delivered 7–8 PM",
+   "शाम 7–8 बजे डिलीवरी"
+  ],
+  "storyTitle": [
+   "Our story",
+   "हमारी कहानी"
+  ],
+  "byCategory": [
+   "Shop by category",
+   "श्रेणी से खरीदें"
+  ],
+  "oil": [
+   "Oils",
+   "तेल"
+  ],
+  "flour": [
+   "Flours",
+   "आटा"
+  ],
+  "spice": [
+   "Spices",
+   "मसाले"
+  ],
+  "all": [
+   "All",
+   "सभी"
+  ],
+  "story1": [
+   "For generations, families across Patratu and Ramgarh have trusted Vijay Laxmi for the taste of proper mustard oil, freshly-milled flour, and the aroma of masalas ground the day you buy them. No preservatives, no shortcuts.",
+   "पीढ़ियों से पतरातू और रामगढ़ के परिवार असली सरसों तेल के स्वाद, ताज़ा पिसे आटे और ख़रीद के दिन पिसे मसालों की ख़ुशबू के लिए विजय लक्ष्मी पर भरोसा करते आए हैं। न कोई प्रिज़र्वेटिव, न कोई शॉर्टकट।"
+  ],
+  "story2": [
+   "We source directly from farmers, press slowly in traditional wooden kolhus, and stone-grind our flours so the nutrition — and the flavour — stays intact.",
+   "हम सीधे किसानों से ख़रीदते हैं, लकड़ी के पारंपरिक कोल्हू में धीरे-धीरे पेरते हैं और आटा पत्थर की चक्की में पीसते हैं, ताकि पोषण और स्वाद बना रहे।"
+  ],
+  "addToCart": [
+   "Add to cart",
+   "कार्ट में जोड़ें"
+  ],
+  "inStock": [
+   "In stock",
+   "उपलब्ध"
+  ],
+  "outOfStock": [
+   "Out of stock",
+   "स्टॉक ख़त्म"
+  ],
+  "back": [
+   "Back to shop",
+   "दुकान पर लौटें"
+  ],
+  "noProducts": [
+   "No products found.",
+   "कोई उत्पाद नहीं मिला।"
+  ],
+  "notFound": [
+   "Page not found.",
+   "पेज नहीं मिला।"
+  ],
+  "loading": [
+   "Loading…",
+   "लोड हो रहा है…"
+  ],
+  "retry": [
+   "Try again",
+   "फिर कोशिश करें"
+  ],
+  "cartTitle": [
+   "Your cart",
+   "आपका कार्ट"
+  ],
+  "cartEmpty": [
+   "Your cart is empty.",
+   "आपका कार्ट खाली है।"
+  ],
+  "startShopping": [
+   "Start shopping",
+   "खरीदारी शुरू करें"
+  ],
+  "subtotal": [
+   "Subtotal",
+   "उप-योग"
+  ],
+  "qty": [
+   "Qty",
+   "मात्रा"
+  ],
+  "remove": [
+   "Remove",
+   "हटाएँ"
+  ],
+  "checkout": [
+   "Proceed to checkout",
+   "चेकआउट करें"
+  ],
+  "cartNote": [
+   "Free delivery · Cash on Delivery available",
+   "मुफ़्त डिलीवरी · डिलीवरी पर नक़द भुगतान"
+  ],
+  "checkoutTitle": [
+   "Checkout",
+   "चेकआउट"
+  ],
+  "method": [
+   "How would you like to receive your order?",
+   "आप ऑर्डर कैसे प्राप्त करना चाहेंगे?"
+  ],
+  "delivery": [
+   "Home Delivery",
+   "होम डिलीवरी"
+  ],
+  "pickup": [
+   "Store Pickup",
+   "स्टोर पिकअप"
+  ],
+  "deliveryText": [
+   "Within 2 km of the mill · 7:00–8:00 PM daily (order by 5:00 PM).",
+   "मिल से 2 किमी के भीतर · रोज़ शाम 7–8 बजे (शाम 5 बजे तक ऑर्डर करें)।"
+  ],
+  "pickupText": [
+   "Collect from Vijay Laxmi Mill, Opposite SBI Bank, New Market, Patratu.",
+   "विजय लक्ष्मी मिल, SBI बैंक के सामने, न्यू मार्केट, पतरातू से प्राप्त करें।"
+  ],
+  "house": [
+   "House / flat no., building",
+   "मकान / फ़्लैट नंबर, बिल्डिंग"
+  ],
+  "area": [
+   "Street / area",
+   "गली / मोहल्ला"
+  ],
+  "landmark": [
+   "Landmark (optional)",
+   "पास की पहचान (वैकल्पिक)"
+  ],
+  "pincode": [
+   "PIN code",
+   "पिन कोड"
+  ],
+  "filled": [
+   "Empty fields filled from your location. Check them and add your house number.",
+   "खाली खाने आपकी लोकेशन से भरे गए। जाँच लें और मकान नंबर लिखें।"
+  ],
+  "lookupFailed": [
+   "Could not look up your area. Please type it.",
+   "आपका इलाक़ा नहीं मिल सका। कृपया लिखें।"
+  ],
+  "lookupBy": [
+   "Area lookup:",
+   "इलाक़े की खोज:"
+  ],
+  "payOnline": [
+   "Pay online",
+   "ऑनलाइन भुगतान"
+  ],
+  "comingSoon": [
+   "Coming soon",
+   "जल्द आ रहा है"
+  ],
+  "stepDetails": [
+   "Details",
+   "जानकारी"
+  ],
+  "stepConfirm": [
+   "Confirm",
+   "पुष्टि"
+  ],
+  "continuePay": [
+   "Continue to payment",
+   "भुगतान पर जाएँ"
+  ],
+  "reviewOrder": [
+   "Review order",
+   "ऑर्डर जाँचें"
+  ],
+  "prevStep": [
+   "Back",
+   "पीछे"
+  ],
+  "edit": [
+   "Edit",
+   "बदलें"
+  ],
+  "orderDetails": [
+   "Order details",
+   "ऑर्डर का विवरण"
+  ],
+  "toPay": [
+   "To pay in cash",
+   "नकद देना है"
+  ],
+  "activeOrders": [
+   "Active",
+   "चालू"
+  ],
+  "pastOrders": [
+   "Past",
+   "पुराने"
+  ],
+  "noneHere": [
+   "No orders here.",
+   "यहाँ कोई ऑर्डर नहीं है।"
+  ],
+  "showMore": [
+   "Show more",
+   "और देखें"
+  ],
+  "more": [
+   "more",
+   "और"
+  ],
+  "atMill": [
+   "Collect at the mill",
+   "मिल से लें"
+  ],
+  "cancelAsk": [
+   "Cancel order",
+   "क्या ऑर्डर रद्द करें"
+  ],
+  "cancelNote": [
+   "This cannot be undone.",
+   "इसे वापस नहीं लिया जा सकता।"
+  ],
+  "yesCancel": [
+   "Yes, cancel it",
+   "हाँ, रद्द करें"
+  ],
+  "keepOrder": [
+   "Keep order",
+   "ऑर्डर रहने दें"
+  ],
+  "openImage": [
+   "Open receipt image",
+   "रसीद की तस्वीर खोलें"
+  ],
+  "saveImage": [
+   "Save image",
+   "तस्वीर सहेजें"
+  ],
+  "imageFailed": [
+   "Could not make the image. Take a screenshot instead.",
+   "तस्वीर नहीं बन सकी। स्क्रीनशॉट ले लें।"
+  ],
+  "when": [
+   "When",
+   "कब"
+  ],
+  "where": [
+   "Where",
+   "कहाँ"
+  ],
+  "customer": [
+   "Customer",
+   "ग्राहक"
+  ],
+  "useLocation": [
+   "Use my location",
+   "मेरी लोकेशन लें"
+  ],
+  "locateAgain": [
+   "Check again",
+   "फिर जाँचें"
+  ],
+  "locating": [
+   "Finding you…",
+   "लोकेशन ढूँढ रहे हैं…"
+  ],
+  "locationWhy": [
+   "Required for home delivery. Order from the delivery address, within 2 km of the mill.",
+   "होम डिलीवरी के लिए ज़रूरी। मिल से 2 किमी के भीतर, डिलीवरी वाले पते से ऑर्डर करें।"
+  ],
+  "inRange": [
+   "km from the mill. We deliver here.",
+   "किमी मिल से। यहाँ डिलीवरी होती है।"
+  ],
+  "outOfRange": [
+   "km from the mill. Home delivery is only within 2 km; choose Store Pickup.",
+   "किमी मिल से। होम डिलीवरी 2 किमी के भीतर ही है; स्टोर पिकअप चुनें।"
+  ],
+  "locationRough": [
+   "Your location is not exact enough. Turn on precise location (GPS) and check again.",
+   "लोकेशन सटीक नहीं है। सटीक लोकेशन (GPS) चालू करके फिर जाँचें।"
+  ],
+  "locationBlocked": [
+   "Location is blocked. Allow it for this app in your phone's settings, then check again.",
+   "लोकेशन बंद है। फ़ोन की सेटिंग में इस ऐप को अनुमति दें, फिर जाँचें।"
+  ],
+  "locationUnavailable": [
+   "Could not find your location. Turn on location on your device and check again.",
+   "आपकी लोकेशन नहीं मिली। फ़ोन में लोकेशन चालू करके फिर जाँचें।"
+  ],
+  "locationNeeded": [
+   "Share your location within 2 km of the mill to order home delivery.",
+   "होम डिलीवरी के लिए मिल से 2 किमी के भीतर अपनी लोकेशन साझा करें।"
+  ],
+  "notes": [
+   "Notes (optional)",
+   "विशेष निर्देश (वैकल्पिक)"
+  ],
+  "payment": [
+   "Payment",
+   "भुगतान"
+  ],
+  "cod": [
+   "Cash on Delivery (COD)",
+   "डिलीवरी पर नक़द भुगतान (COD)"
+  ],
+  "codPickup": [
+   "Pay at pickup",
+   "पिकअप पर भुगतान"
+  ],
+  "total": [
+   "Total",
+   "कुल"
+  ],
+  "place": [
+   "Place order",
+   "ऑर्डर पक्का करें"
+  ],
+  "placed": [
+   "Order placed successfully!",
+   "ऑर्डर सफलतापूर्वक दर्ज हुआ!"
+  ],
+  "welcome": [
+   "Welcome back",
+   "वापस स्वागत है"
+  ],
+  "welcomeSub": [
+   "Sign in to continue your order.",
+   "अपना ऑर्डर जारी रखने के लिए साइन इन करें।"
+  ],
+  "create": [
+   "Create your account",
+   "अकाउंट बनाएँ"
+  ],
+  "createSub": [
+   "Just a few details to get started.",
+   "बस कुछ ही विवरण और आप तैयार।"
+  ],
+  "name": [
+   "Full name",
+   "पूरा नाम"
+  ],
+  "password": [
+   "Password",
+   "पासवर्ड"
+  ],
+  "forgot": [
+   "Forgot your password? Call the mill and we'll set a new one:",
+   "पासवर्ड भूल गए? मिल को फ़ोन करें, हम नया पासवर्ड बना देंगे:"
+  ],
+  "customers": [
+   "Customers",
+   "ग्राहक"
+  ],
+  "changePassword": [
+   "Change password",
+   "पासवर्ड बदलें"
+  ],
+  "currentPassword": [
+   "Current password",
+   "मौजूदा पासवर्ड"
+  ],
+  "newPassword": [
+   "New password",
+   "नया पासवर्ड"
+  ],
+  "confirmPassword": [
+   "Confirm new password",
+   "नया पासवर्ड दोबारा लिखें"
+  ],
+  "passwordMismatch": [
+   "The new passwords do not match.",
+   "नए पासवर्ड मेल नहीं खाते।"
+  ],
+  "passwordChanged": [
+   "Password changed. Other devices are signed out.",
+   "पासवर्ड बदल गया। दूसरे डिवाइस साइन आउट हो गए हैं।"
+  ],
+  "passwordHint": [
+   "At least 8 characters, not only numbers",
+   "कम से कम 8 अक्षर, सिर्फ़ अंक नहीं"
+  ],
+  "phoneLogin": [
+   "You sign in with this number",
+   "इसी नंबर से साइन इन करेंगे"
+  ],
+  "nameRule": [
+   "Your name in letters",
+   "अपना नाम अक्षरों में लिखें"
+  ],
+  "phoneRule": [
+   "A 10-digit mobile number",
+   "10 अंकों का मोबाइल नंबर"
+  ],
+  "phone": [
+   "Phone number",
+   "फ़ोन नंबर"
+  ],
+  "address": [
+   "Address",
+   "पता"
+  ],
+  "createBtn": [
+   "Create account",
+   "अकाउंट बनाएँ"
+  ],
+  "newHere": [
+   "New here?",
+   "नए हैं?"
+  ],
+  "createLink": [
+   "Create an account",
+   "अकाउंट बनाएँ"
+  ],
+  "haveAccount": [
+   "Already have an account?",
+   "पहले से अकाउंट है?"
+  ],
+  "save": [
+   "Save",
+   "सहेजें"
+  ],
+  "saved": [
+   "Saved.",
+   "सहेज लिया।"
+  ],
+  "yourDetails": [
+   "Your details",
+   "आपकी जानकारी"
+  ],
+  "deleteAccount": [
+   "Delete account",
+   "अकाउंट हटाएँ"
+  ],
+  "deleteText": [
+   "This removes your account and details for good.",
+   "इससे आपका अकाउंट और जानकारी हमेशा के लिए हट जाती है।"
+  ],
+  "deleteConfirm": [
+   "Delete your account for good?",
+   "क्या अकाउंट हमेशा के लिए हटाएँ?"
+  ],
+  "nutrition": [
+   "Nutrition",
+   "पोषण"
+  ],
+  "goodToKnow": [
+   "Good to know",
+   "जानने योग्य"
+  ],
+  "bestFor": [
+   "Best for",
+   "किस काम आता है"
+  ],
+  "please": [
+   "Please note",
+   "ध्यान दें"
+  ],
+  "typical": [
+   "Typical figures for this kind of oil. Oil is high in energy, so use it in moderation.",
+   "इस तरह के तेल के सामान्य आँकड़े। तेल में ऊर्जा ज़्यादा होती है, सीमित मात्रा में लें।"
+  ],
+  "source": [
+   "Source",
+   "स्रोत"
+  ],
+  "reviews": [
+   "Customer reviews",
+   "ग्राहकों की राय"
+  ],
+  "noReviews": [
+   "No reviews yet.",
+   "अभी कोई राय नहीं।"
+  ],
+  "reviewRule": [
+   "Received this? Write your review from",
+   "यह मिल चुका है? अपनी राय यहाँ से दें:"
+  ],
+  "writeReview": [
+   "Write review",
+   "राय लिखें"
+  ],
+  "reviewPosted": [
+   "Review posted.",
+   "राय भेज दी गई।"
+  ],
+  "see": [
+   "See it",
+   "देखें"
+  ],
+  "yourRating": [
+   "Your rating",
+   "आपकी रेटिंग"
+  ],
+  "yourReview": [
+   "Your review (optional)",
+   "आपकी राय (वैकल्पिक)"
+  ],
+  "postReview": [
+   "Post review",
+   "राय भेजें"
+  ],
+  "removeReview": [
+   "Remove this review?",
+   "यह राय हटाएँ?"
+  ],
+  "map": [
+   "Map to the mill",
+   "मिल का नक्शा"
+  ],
+  "signInFirst": [
+   "Sign in to see this page.",
+   "यह पेज देखने के लिए साइन इन करें।"
+  ],
+  "noOrders": [
+   "You haven't placed any orders yet.",
+   "आपने अभी तक कोई ऑर्डर नहीं दिया है।"
+  ],
+  "order": [
+   "Order",
+   "ऑर्डर"
+  ],
+  "cancelOrder": [
+   "Cancel order",
+   "ऑर्डर रद्द करें"
+  ],
+  "deliveryOn": [
+   "Delivery on",
+   "डिलीवरी"
+  ],
+  "pending": [
+   "Placed",
+   "दर्ज"
+  ],
+  "confirmed": [
+   "Confirmed",
+   "पक्का"
+  ],
+  "out_for_delivery": [
+   "Out for delivery",
+   "डिलीवरी के लिए निकला"
+  ],
+  "ready": [
+   "Ready for pickup",
+   "पिकअप के लिए तैयार"
+  ],
+  "delivered": [
+   "Completed",
+   "पूरा हुआ"
+  ],
+  "cancelled": [
+   "Cancelled",
+   "रद्द"
+  ],
+  "visit": [
+   "Visit our mill",
+   "हमारी मिल पर आइए"
+  ],
+  "timings": [
+   "Timings",
+   "समय"
+  ],
+  "hours": [
+   "Mon–Sat · 8:00 AM – 8:00 PM",
+   "सोम–शनि · सुबह 8 – रात 8"
+  ],
+  "addressLine": [
+   "Vijay Laxmi Oil and Flour Mill, Opposite SBI Bank, New Market, Patratu, District Ramgarh, Jharkhand — 829119",
+   "विजय लक्ष्मी ऑयल एंड फ्लोर मिल, SBI बैंक के सामने, न्यू मार्केट, पतरातू, ज़िला रामगढ़, झारखंड — 829119"
+  ],
+  "owner": [
+   "Anand Agrawal",
+   "आनंद अग्रवाल"
+  ],
+  "licence": [
+   "FSSAI License",
+   "FSSAI लाइसेंस"
+  ],
+  "freeDelivery": [
+   "Free home delivery within 2 km of the mill",
+   "मिल से 2 किमी के भीतर मुफ़्त होम डिलीवरी"
+  ],
+  "slot": [
+   "Daily delivery slot · 7:00 PM – 8:00 PM",
+   "रोज़ की डिलीवरी · शाम 7 – 8 बजे"
+  ],
+  "cutoff": [
+   "Order by 5:00 PM to get it delivered the same evening",
+   "शाम 5 बजे तक ऑर्डर करें, उसी शाम पहुँच जाएगा"
+  ],
+  "directions": [
+   "Open in Maps",
+   "नक़्शे में देखें"
+  ],
+  "imageSaved": [
+   "Saved to your photos.",
+   "फ़ोटो में सहेज लिया।"
+  ]
+ },
+ "privacy": [
+  [
+   [
+    "What we keep",
+    "Your name, phone number, delivery address and orders. Your password is stored only as a scrambled hash."
+   ],
+   [
+    "Location",
+    "When you press Use my location, it is used to check you are within 2 km of the mill for home delivery, and is sent to OpenStreetMap to find your area and PIN code. We do not save the location itself with your order or account."
+   ],
+   [
+    "Reviews",
+    "If you review a product, everyone can see your first name, rating and words. They are removed if you delete your account."
+   ],
+   [
+    "Why",
+    "To take your order, deliver it and let you sign in. We do not sell this information or use it for advertising."
+   ],
+   [
+    "Where",
+    "On the services that host this shop and its database. Product photos may load from other websites, which see your network address. Maps open in Google Maps."
+   ],
+   [
+    "On your phone",
+    "The app keeps you signed in and remembers your cart and language on this phone."
+   ],
+   [
+    "Deleting your account",
+    "Sign in, open Account and choose Delete account. Your account, name, phone and address are removed. The items and totals of past orders are kept for the mill's records, without your details."
+   ]
+  ],
+  [
+   [
+    "हम क्या रखते हैं",
+    "आपका नाम, फ़ोन नंबर, डिलीवरी का पता और ऑर्डर। पासवर्ड केवल गुप्त रूप (hash) में रखा जाता है।"
+   ],
+   [
+    "लोकेशन",
+    "जब आप लोकेशन का बटन दबाते हैं, तो उससे जाँचा जाता है कि होम डिलीवरी के लिए आप मिल से 2 किमी के भीतर हैं, और आपका इलाक़ा व पिन कोड खोजने के लिए वह OpenStreetMap को भेजी जाती है। हम लोकेशन को आपके ऑर्डर या अकाउंट के साथ सहेजते नहीं।"
+   ],
+   [
+    "राय",
+    "आप किसी उत्पाद पर राय दें तो आपका पहला नाम, रेटिंग और शब्द सबको दिखते हैं। अकाउंट हटाने पर ये भी हट जाते हैं।"
+   ],
+   [
+    "क्यों",
+    "आपका ऑर्डर लेने, पहुँचाने और साइन इन के लिए। हम यह जानकारी न बेचते हैं, न विज्ञापन में इस्तेमाल करते हैं।"
+   ],
+   [
+    "कहाँ",
+    "इस दुकान और उसके डेटाबेस को चलाने वाली सेवाओं पर। कुछ उत्पाद फ़ोटो दूसरी वेबसाइटों से आती हैं, जिन्हें आपका नेटवर्क पता दिखता है। नक्शा Google Maps में खुलता है।"
+   ],
+   [
+    "आपके फ़ोन में",
+    "ऐप आपको साइन इन रखता है, और आपका कार्ट व भाषा इसी फ़ोन में याद रखता है।"
+   ],
+   [
+    "अकाउंट हटाना",
+    "साइन इन करें, अकाउंट खोलें और अकाउंट हटाएँ चुनें। आपका अकाउंट, नाम, फ़ोन और पता हट जाता है। पुराने ऑर्डर की वस्तुएँ और रक़म मिल के रिकॉर्ड में आपकी जानकारी के बिना रहती हैं।"
+   ]
+  ]
+ ],
+ "info": {
+  "mustard-oil": {
+   "basis": [
+    "Per 100 g",
+    "प्रति 100 ग्राम"
+   ],
+   "rows": [
+    [
+     [
+      "Energy",
+      "ऊर्जा"
+     ],
+     "884 kcal"
+    ],
+    [
+     [
+      "Total fat",
+      "कुल वसा"
+     ],
+     "100 g"
+    ],
+    [
+     [
+      "Saturated fat",
+      "संतृप्त वसा"
+     ],
+     "≈ 11 g"
+    ],
+    [
+     [
+      "Monounsaturated fat",
+      "मोनोअनसैचुरेटेड वसा"
+     ],
+     "≈ 59 g"
+    ],
+    [
+     [
+      "Polyunsaturated fat",
+      "पॉलीअनसैचुरेटेड वसा"
+     ],
+     "≈ 21 g"
+    ],
+    [
+     [
+      "Omega-3 (ALA)",
+      "ओमेगा-3 (ALA)"
+     ],
+     "≈ 6 g"
+    ],
+    [
+     [
+      "Omega-6",
+      "ओमेगा-6"
+     ],
+     "≈ 15 g"
+    ]
+   ],
+   "points": [
+    [
+     "Mostly unsaturated fat.",
+     "ज़्यादातर असंतृप्त वसा।"
+    ],
+    [
+     "Contains the omega-3 fat ALA.",
+     "इसमें ओमेगा-3 वसा ALA होती है।"
+    ]
+   ],
+   "uses": [
+    "Everyday vegetables, fish, and pickles.",
+    "रोज़ की सब्ज़ी, मछली और अचार।"
+   ],
+   "note": [
+    "Mustard oil naturally contains erucic acid. Some countries, including the US, do not allow it to be sold for cooking.",
+    "सरसों तेल में प्राकृतिक रूप से इरूसिक एसिड होता है। अमेरिका समेत कुछ देश इसे खाना पकाने के लिए बेचने की अनुमति नहीं देते।"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mustard_oil"
+  },
+  "yellow-mustard-oil": {
+   "basis": [
+    "Per 100 g",
+    "प्रति 100 ग्राम"
+   ],
+   "rows": [
+    [
+     [
+      "Energy",
+      "ऊर्जा"
+     ],
+     "884 kcal"
+    ],
+    [
+     [
+      "Total fat",
+      "कुल वसा"
+     ],
+     "100 g"
+    ],
+    [
+     [
+      "Saturated fat",
+      "संतृप्त वसा"
+     ],
+     "≈ 11 g"
+    ],
+    [
+     [
+      "Monounsaturated fat",
+      "मोनोअनसैचुरेटेड वसा"
+     ],
+     "≈ 59 g"
+    ],
+    [
+     [
+      "Polyunsaturated fat",
+      "पॉलीअनसैचुरेटेड वसा"
+     ],
+     "≈ 21 g"
+    ],
+    [
+     [
+      "Omega-3 (ALA)",
+      "ओमेगा-3 (ALA)"
+     ],
+     "≈ 6 g"
+    ],
+    [
+     [
+      "Omega-6",
+      "ओमेगा-6"
+     ],
+     "≈ 15 g"
+    ]
+   ],
+   "points": [
+    [
+     "Mostly unsaturated fat.",
+     "ज़्यादातर असंतृप्त वसा।"
+    ],
+    [
+     "Contains the omega-3 fat ALA.",
+     "इसमें ओमेगा-3 वसा ALA होती है।"
+    ]
+   ],
+   "uses": [
+    "Everyday vegetables, fish, and pickles.",
+    "रोज़ की सब्ज़ी, मछली और अचार।"
+   ],
+   "note": [
+    "Mustard oil naturally contains erucic acid. Some countries, including the US, do not allow it to be sold for cooking.",
+    "सरसों तेल में प्राकृतिक रूप से इरूसिक एसिड होता है। अमेरिका समेत कुछ देश इसे खाना पकाने के लिए बेचने की अनुमति नहीं देते।"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mustard_oil"
+  },
+  "groundnut-oil": {
+   "basis": [
+    "Per 100 g",
+    "प्रति 100 ग्राम"
+   ],
+   "rows": [
+    [
+     [
+      "Energy",
+      "ऊर्जा"
+     ],
+     "884 kcal"
+    ],
+    [
+     [
+      "Total fat",
+      "कुल वसा"
+     ],
+     "100 g"
+    ],
+    [
+     [
+      "Saturated fat",
+      "संतृप्त वसा"
+     ],
+     "16 g"
+    ],
+    [
+     [
+      "Monounsaturated fat",
+      "मोनोअनसैचुरेटेड वसा"
+     ],
+     "57 g"
+    ],
+    [
+     [
+      "Polyunsaturated fat",
+      "पॉलीअनसैचुरेटेड वसा"
+     ],
+     "20 g"
+    ]
+   ],
+   "points": [
+    [
+     "More than half of its fat is monounsaturated.",
+     "इसकी आधी से ज़्यादा वसा मोनोअनसैचुरेटेड है।"
+    ]
+   ],
+   "uses": [
+    "Frying and everyday cooking.",
+    "तलने और रोज़ का खाना पकाने के लिए।"
+   ],
+   "note": [
+    "Made from peanuts. Cold-pressed oil can keep peanut allergens, so avoid it if you have a peanut allergy.",
+    "मूंगफली से बना है। कोल्ड-प्रेस्ड तेल में एलर्जी वाले तत्व रह सकते हैं, मूंगफली से एलर्जी हो तो न लें।"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Peanut_oil"
+  },
+  "sesame-oil": {
+   "basis": [
+    "Per 100 g",
+    "प्रति 100 ग्राम"
+   ],
+   "rows": [
+    [
+     [
+      "Energy",
+      "ऊर्जा"
+     ],
+     "884 kcal"
+    ],
+    [
+     [
+      "Total fat",
+      "कुल वसा"
+     ],
+     "100 g"
+    ],
+    [
+     [
+      "Saturated fat",
+      "संतृप्त वसा"
+     ],
+     "14.2 g"
+    ],
+    [
+     [
+      "Monounsaturated fat",
+      "मोनोअनसैचुरेटेड वसा"
+     ],
+     "39.7 g"
+    ],
+    [
+     [
+      "Polyunsaturated fat",
+      "पॉलीअनसैचुरेटेड वसा"
+     ],
+     "41.7 g"
+    ],
+    [
+     [
+      "Vitamin E",
+      "विटामिन E"
+     ],
+     "1.4 mg"
+    ]
+   ],
+   "points": [
+    [
+     "A near-even mix of monounsaturated and polyunsaturated fat.",
+     "मोनो और पॉलीअनसैचुरेटेड वसा लगभग बराबर।"
+    ]
+   ],
+   "uses": [
+    "Cooking, dressings and pickles.",
+    "खाना पकाने, ड्रेसिंग और अचार में।"
+   ],
+   "note": [
+    "Avoid it if you have a sesame allergy.",
+    "तिल से एलर्जी हो तो न लें।"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sesame_oil"
+  },
+  "flaxseed-oil": {
+   "basis": [
+    "Per tablespoon (14 g)",
+    "एक बड़े चम्मच (14 ग्राम) में"
+   ],
+   "rows": [
+    [
+     [
+      "Energy",
+      "ऊर्जा"
+     ],
+     "126 kcal"
+    ],
+    [
+     [
+      "Total fat",
+      "कुल वसा"
+     ],
+     "14 g"
+    ],
+    [
+     [
+      "Omega-3 (ALA)",
+      "ओमेगा-3 (ALA)"
+     ],
+     "≈ 8 g"
+    ],
+    [
+     [
+      "Omega-6",
+      "ओमेगा-6"
+     ],
+     "≈ 2 g"
+    ]
+   ],
+   "points": [
+    [
+     "Rich in the omega-3 fat ALA.",
+     "ओमेगा-3 वसा ALA से भरपूर।"
+    ]
+   ],
+   "uses": [
+    "Add to food after cooking. It is not meant for frying.",
+    "पकने के बाद खाने में डालें। तलने के लिए नहीं है।"
+   ],
+   "note": [
+    "It turns stale quickly. Keep it closed and in the fridge.",
+    "यह जल्दी ख़राब होता है। बंद करके फ़्रिज में रखें।"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Linseed_oil"
+  },
+  "coconut-oil": {
+   "basis": [
+    "Per 100 g",
+    "प्रति 100 ग्राम"
+   ],
+   "rows": [
+    [
+     [
+      "Energy",
+      "ऊर्जा"
+     ],
+     "890 kcal"
+    ],
+    [
+     [
+      "Total fat",
+      "कुल वसा"
+     ],
+     "99 g"
+    ],
+    [
+     [
+      "Saturated fat",
+      "संतृप्त वसा"
+     ],
+     "82.5 g"
+    ],
+    [
+     [
+      "Monounsaturated fat",
+      "मोनोअनसैचुरेटेड वसा"
+     ],
+     "6.3 g"
+    ],
+    [
+     [
+      "Polyunsaturated fat",
+      "पॉलीअनसैचुरेटेड वसा"
+     ],
+     "1.7 g"
+    ]
+   ],
+   "points": [
+    [
+     "About half of its fatty acids are lauric acid.",
+     "इसके लगभग आधे फ़ैटी एसिड लॉरिक एसिड हैं।"
+    ]
+   ],
+   "uses": [
+    "Cooking, sweets, and hair and skin.",
+    "खाना, मिठाई, और बाल व त्वचा के लिए।"
+   ],
+   "note": [
+    "Very high in saturated fat. Health bodies such as the WHO advise limiting it.",
+    "संतृप्त वसा बहुत ज़्यादा है। WHO जैसी संस्थाएँ इसे सीमित लेने की सलाह देती हैं।"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Coconut_oil"
+  },
+  "almond-oil": {
+   "basis": [
+    "Per 100 g",
+    "प्रति 100 ग्राम"
+   ],
+   "rows": [
+    [
+     [
+      "Energy",
+      "ऊर्जा"
+     ],
+     "884 kcal"
+    ],
+    [
+     [
+      "Total fat",
+      "कुल वसा"
+     ],
+     "100 g"
+    ],
+    [
+     [
+      "Saturated fat",
+      "संतृप्त वसा"
+     ],
+     "8.2 g"
+    ],
+    [
+     [
+      "Monounsaturated fat",
+      "मोनोअनसैचुरेटेड वसा"
+     ],
+     "69.9 g"
+    ],
+    [
+     [
+      "Polyunsaturated fat",
+      "पॉलीअनसैचुरेटेड वसा"
+     ],
+     "17.4 g"
+    ],
+    [
+     [
+      "Vitamin E",
+      "विटामिन E"
+     ],
+     "39.2 mg"
+    ]
+   ],
+   "points": [
+    [
+     "Rich in vitamin E.",
+     "विटामिन E से भरपूर।"
+    ],
+    [
+     "Mostly monounsaturated fat.",
+     "ज़्यादातर मोनोअनसैचुरेटेड वसा।"
+    ]
+   ],
+   "uses": [
+    "Dressings, sweets, and hair and skin.",
+    "ड्रेसिंग, मिठाई, और बाल व त्वचा के लिए।"
+   ],
+   "note": [
+    "Made from nuts. Avoid it if you have a nut allergy.",
+    "मेवे से बना है। मेवों से एलर्जी हो तो न लें।"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Almond"
+  },
+  "virgin-coconut-oil": {
+   "basis": [
+    "Per 100 g",
+    "प्रति 100 ग्राम"
+   ],
+   "rows": [
+    [
+     [
+      "Energy",
+      "ऊर्जा"
+     ],
+     "890 kcal"
+    ],
+    [
+     [
+      "Total fat",
+      "कुल वसा"
+     ],
+     "99 g"
+    ],
+    [
+     [
+      "Saturated fat",
+      "संतृप्त वसा"
+     ],
+     "82.5 g"
+    ],
+    [
+     [
+      "Monounsaturated fat",
+      "मोनोअनसैचुरेटेड वसा"
+     ],
+     "6.3 g"
+    ],
+    [
+     [
+      "Polyunsaturated fat",
+      "पॉलीअनसैचुरेटेड वसा"
+     ],
+     "1.7 g"
+    ]
+   ],
+   "points": [
+    [
+     "About half of its fatty acids are lauric acid.",
+     "इसके लगभग आधे फ़ैटी एसिड लॉरिक एसिड हैं।"
+    ]
+   ],
+   "uses": [
+    "Cooking, sweets, and hair and skin.",
+    "खाना, मिठाई, और बाल व त्वचा के लिए।"
+   ],
+   "note": [
+    "Very high in saturated fat. Health bodies such as the WHO advise limiting it.",
+    "संतृप्त वसा बहुत ज़्यादा है। WHO जैसी संस्थाएँ इसे सीमित लेने की सलाह देती हैं।"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Coconut_oil"
+  }
+ },
+ "mill": {
+  "lat": 23.634816,
+  "lng": 85.2778234,
+  "rangeMetres": 2000,
+  "maxErrorMetres": 500
+ }
+}
