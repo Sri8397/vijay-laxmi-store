@@ -70,10 +70,17 @@ function limit(key, max, minutes) {
   if (++entry.count > max) throw new HttpError(429, "Too many tries. Wait a few minutes and try again.");
 }
 
-// Behind a host's proxy the last address in the list is the one the proxy saw.
-// Without one (plain http, on your own computer) anyone could write that header.
+// Render sits behind several proxies, so the end of X-Forwarded-For is one of theirs; the visitor's own
+// address is in CF-Connecting-IP, which Cloudflare writes over whatever was sent.  Elsewhere, the last
+// address in the list is the one the proxy saw.  On your own computer anyone could write either header.
+const ON_RENDER = Boolean(process.env.RENDER);
 const clientIp = (req) =>
-  String((SECURE && req.headers["x-forwarded-for"]) || req.socket.remoteAddress).split(",").pop().trim();
+  String(
+    (ON_RENDER && req.headers["cf-connecting-ip"]) || (SECURE && req.headers["x-forwarded-for"]) || req.socket.remoteAddress
+  )
+    .split(",")
+    .pop()
+    .trim();
 
 /* ── API ──────────────────────────────────────────────────────────── */
 

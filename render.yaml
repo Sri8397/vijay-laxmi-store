@@ -8,6 +8,15 @@ services:
     buildCommand: npm ci --include=dev && npm run build
     startCommand: node server.js
     healthCheckPath: /
+    # A push that changes only these leaves the running site alone: none of them is part of it.
+    buildFilter:
+      ignoredPaths:
+        - README.md
+        - docs/**
+        - scripts/**
+        - android/**
+        - .env.example
+        - .gitignore
     envVars:
       - key: NODE_VERSION
         value: "22"

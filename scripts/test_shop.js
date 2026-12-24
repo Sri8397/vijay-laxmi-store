@@ -284,6 +284,26 @@ async function oldAccounts(folder) {
   console.log("ok  accounts made with email");
 }
 
+/** On Render the end of X-Forwarded-For changes from one request to the next; the visitor's address does not. */
+async function visitorsOnRender(env) {
+  const { child, base } = await startShop({ ...env, RENDER: "true", SITE_URL: "https://shop.test" });
+  try {
+    const statuses = [];
+    for (let i = 0; i < 9; i++) {
+      const response = await fetch(`${base}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.7", "x-forwarded-for": `10.0.0.${i}` },
+        body: JSON.stringify({ phone: "9000000000", password: "not-a-real-one" }),
+      });
+      statuses.push(response.status);
+    }
+    assert.deepEqual(statuses, [401, 401, 401, 401, 401, 401, 401, 401, 429]);
+  } finally {
+    child.kill();
+  }
+  console.log("ok  sign-in limit on Render");
+}
+
 (async () => {
   // Monday 4 PM, Monday 6 PM and Saturday 6 PM in India.
   assert.equal(deliveryDate(new Date("2026-12-21T10:30:00Z")), "2026-12-21");
@@ -298,7 +318,9 @@ async function oldAccounts(folder) {
     await run("database file", { SAVED_DIR: temp });
     await oldAccounts(fs.mkdtempSync(path.join(temp, "old-")));
     const port = await listen(turso);
-    await run("Turso client", { SAVED_DIR: temp, TURSO_DATABASE_URL: `http://127.0.0.1:${port}`, TURSO_AUTH_TOKEN: token });
+    const online = { SAVED_DIR: temp, TURSO_DATABASE_URL: `http://127.0.0.1:${port}`, TURSO_AUTH_TOKEN: token };
+    await run("Turso client", online);
+    await visitorsOnRender(online);
   } finally {
     turso.close();
     fs.rmSync(temp, { recursive: true, force: true });

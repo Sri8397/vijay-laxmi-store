@@ -54,6 +54,7 @@ const TEXT = {
   method: ["How would you like to receive your order?", "आप ऑर्डर कैसे प्राप्त करना चाहेंगे?"],
   delivery: ["Home Delivery", "होम डिलीवरी"],
   pickup: ["Store Pickup", "स्टोर पिकअप"],
+  deliveryText: ["Within 2 km of the mill · 7:00–8:00 PM daily (order by 5:00 PM).", "मिल से 2 किमी के भीतर · रोज़ शाम 7–8 बजे (शाम 5 बजे तक ऑर्डर करें)।"],
   pickupText: ["Collect from Vijay Laxmi Mill, Opposite SBI Bank, New Market, Patratu.", "विजय लक्ष्मी मिल, SBI बैंक के सामने, न्यू मार्केट, पतरातू से प्राप्त करें।"],
   house: ["House / flat no., building", "मकान / फ़्लैट नंबर, बिल्डिंग"],
   area: ["Street / area", "गली / मोहल्ला"],
