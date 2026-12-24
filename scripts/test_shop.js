@@ -168,6 +168,15 @@ async function run(name, env) {
     await admin("POST", "/api/admin/products", { ...added, image: "javascript:alert(1)" }, 400);
     const sesame = products.find((p) => p.id === "sesame-oil-1l");
     await admin("PUT", `/api/admin/products/${sesame.id}`, sesame); // a local photo is accepted
+    // Optional nutrition and "good to know": saved, kept by a save that leaves them out, and cleared by an empty one.
+    const facts = { rows: "Energy: 884 kcal\nTotal fat: 100 g", uses: "Frying", note_hi: "ठंडी जगह रखें।" };
+    const stored = async () => (await admin("GET", "/api/admin/products")).find((p) => p.id === added.id).info;
+    await admin("PUT", `/api/admin/products/${added.id}`, { ...added, info: { ...facts, basis: "", extra: "dropped" } });
+    assert.deepEqual(await stored(), facts);
+    await admin("PUT", `/api/admin/products/${added.id}`, { ...added, info: undefined });
+    assert.deepEqual(await stored(), facts);
+    await admin("PUT", `/api/admin/products/${added.id}`, { ...added, info: {} });
+    assert.deepEqual(await stored(), {});
     await admin("PUT", `/api/admin/products/${added.id}`, { ...added, active: false });
     assert.ok(!(await guest("GET", "/api/products")).some((p) => p.id === added.id));
     // Photos from the admin's phone: JPEG only, and gone once nothing shows them.

@@ -83,3 +83,33 @@ INFO["virgin-coconut-oil"] = INFO["coconut-oil"];
 
 /** "sesame-oil-5l" and "sesame-oil-1l" are the same oil. Products added by the admin have none. */
 export const infoFor = (id) => INFO[id.replace(/-\d+(ml|l|kg|g)$/, "")];
+
+/**
+ * The panels for one product, in one language: what the admin typed, and the
+ * standard text for that kind of oil in any box left empty.  Null when there is
+ * nothing to show.
+ */
+export function factsFor(product, hindi) {
+  const own = product.info ?? {};
+  const standard = infoFor(product.id);
+  const pick = (pair) => pair?.[hindi ? 1 : 0] ?? "";
+  const typed = (key) => (hindi && own[`${key}_hi`]) || own[key] || "";
+  const lines = (value) => value.split("\n").map((line) => line.trim()).filter(Boolean);
+
+  const ownRows = lines(typed("rows")).map((line) => {
+    const at = line.indexOf(":");
+    return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
+  });
+  const rows = ownRows.length ? ownRows : (standard?.rows ?? []).map(([label, value]) => [pick(label), value]);
+  const ownPoints = lines(typed("points"));
+  const facts = {
+    rows,
+    basis: typed("basis") || (ownRows.length ? pick(PER_100) : pick(standard?.basis)),
+    typical: !ownRows.length && rows.length > 0, // the footnote is about the standard figures only
+    source: ownRows.length ? (own.source ?? "") : (standard?.source ?? ""),
+    points: ownPoints.length ? ownPoints : (standard?.points ?? []).map(pick),
+    uses: typed("uses") || pick(standard?.uses),
+    note: typed("note") || pick(standard?.note),
+  };
+  return facts.rows.length || facts.points.length || facts.uses || facts.note ? facts : null;
+}

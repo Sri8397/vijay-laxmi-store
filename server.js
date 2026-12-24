@@ -200,7 +200,7 @@ function readProduct(body, id) {
   const photo = body.photo ? cleanPhoto(body.photo) : null;
   return { product: cleanProduct(photo ? { ...body, image: "" } : body, id), photo };
 }
-const imageOf = (id) => db.get("SELECT image FROM products WHERE id = ?", [id]);
+const savedOf = (id) => db.get("SELECT image, info FROM products WHERE id = ?", [id]);
 
 on("POST", "/admin/products", "admin", async ({ body }) => {
   const { product, photo } = readProduct(body);
@@ -211,7 +211,9 @@ on("POST", "/admin/products", "admin", async ({ body }) => {
 
 on("PUT", "/admin/products/:id", "admin", async ({ body, id }) => {
   const { product, photo } = readProduct(body, id);
-  const before = found(await imageOf(id));
+  const before = found(await savedOf(id));
+  // An older app or page does not know about these panels; saving from it must not wipe them.
+  if (body.info === undefined && before.info) product.info = JSON.parse(before.info);
   if (photo) product.image = await savePhoto(db, photo);
   await updateProduct(db, product);
   if (before.image !== product.image) await dropPhoto(db, before.image);
@@ -219,7 +221,7 @@ on("PUT", "/admin/products/:id", "admin", async ({ body, id }) => {
 }, WITH_PHOTO);
 
 on("DELETE", "/admin/products/:id", "admin", async ({ id }) => {
-  const before = found(await imageOf(id));
+  const before = found(await savedOf(id));
   await db.run("DELETE FROM products WHERE id = ?", [id]);
   await db.run("DELETE FROM reviews WHERE product_id = ?", [id]);
   await dropPhoto(db, before.image);

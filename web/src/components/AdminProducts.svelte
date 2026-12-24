@@ -3,6 +3,7 @@
   import Shot from "./Shot.svelte";
   import PhotoPicker from "./PhotoPicker.svelte";
   import RefreshButton from "./RefreshButton.svelte";
+  import { infoFor } from "../lib/info.js";
   import { api } from "../lib/api.js";
   import { rupees } from "../lib/shop.svelte.js";
 
@@ -10,7 +11,7 @@
   let { products, change, reload, updated, error } = $props();
 
   const LOW = 10;
-  const NEW = { category: "oil", name: "", name_hi: "", price: "", weight: "", stock: "", image: "", description: "", description_hi: "", active: true };
+  const NEW = { category: "oil", name: "", name_hi: "", price: "", weight: "", stock: "", image: "", description: "", description_hi: "", active: true, info: {} };
   const FILTERS = [
     ["all", "All", () => true],
     ["oil", "Oil", (p) => p.category === "oil"],
@@ -37,7 +38,7 @@
 
   const open = (product) => {
     deleting = false;
-    editing = { ...product, photo: "" };
+    editing = { ...product, info: { ...product.info }, photo: "" };
   };
 
   async function show(product) {
@@ -125,6 +126,20 @@
           <label class="field wide"><span>Description</span><textarea bind:value={editing.description} maxlength="600"></textarea></label>
           <label class="field wide"><span>Description (Hindi)</span><textarea bind:value={editing.description_hi} maxlength="600" lang="hi"></textarea></label>
           <label class="tick wide"><input type="checkbox" bind:checked={editing.active} /> Show in the shop</label>
+
+          <h3 class="wide">Nutrition and good to know <span class="note">(optional)</span></h3>
+          <p class="note wide">
+            {editing.id && infoFor(editing.id) ? "An empty box shows the standard text for this oil." : "An empty box is not shown."}
+            Say what the food contains, not what it cures (FSSAI rule).
+          </p>
+          {#each [["", ""], ["_hi", " (Hindi)"]] as [end, language]}
+            <label class="field wide"><span>Nutrition{language}, one per line as name: amount</span><textarea bind:value={editing.info[`rows${end}`]} maxlength="600" lang={end ? "hi" : null} placeholder={end ? "ऊर्जा: 884 kcal" : "Energy: 884 kcal&#10;Total fat: 100 g"}></textarea></label>
+            <label class="field"><span>Nutrition is per{language}</span><input bind:value={editing.info[`basis${end}`]} maxlength="40" lang={end ? "hi" : null} placeholder={end ? "प्रति 100 ग्राम" : "Per 100 g"} /></label>
+            <label class="field"><span>Best for{language}</span><input bind:value={editing.info[`uses${end}`]} maxlength="200" lang={end ? "hi" : null} /></label>
+            <label class="field wide"><span>Good to know{language}, one point per line</span><textarea bind:value={editing.info[`points${end}`]} maxlength="600" lang={end ? "hi" : null}></textarea></label>
+            <label class="field wide"><span>Please note{language} (allergy or storage)</span><textarea bind:value={editing.info[`note${end}`]} maxlength="400" lang={end ? "hi" : null}></textarea></label>
+          {/each}
+          <label class="field wide"><span>Source link for your figures</span><input type="url" bind:value={editing.info.source} maxlength="300" placeholder="https://" /></label>
         </div>
       </div>
       {#if error}<p class="form-error editor-error" role="alert">{error}</p>{/if}
