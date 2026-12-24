@@ -5,6 +5,8 @@
 <p align="center">
   <a href="https://vijay-laxmi-store.onrender.com"><b>Open the shop</b></a>
   &nbsp;·&nbsp;
+  <a href="#download-the-android-app"><b>Download the app</b></a>
+  &nbsp;·&nbsp;
   <a href="#run-it">Run it</a>
   &nbsp;·&nbsp;
   <a href="#features">Features</a>
@@ -26,11 +28,22 @@
 </p>
 
 <p align="center">
-  <a href="https://vijay-laxmi-store.onrender.com"><img src="https://img.shields.io/badge/Open-The%20shop-eab93f?style=for-the-badge&labelColor=2a2110" alt="Open the shop"></a><br>
+  <a href="https://vijay-laxmi-store.onrender.com"><img src="https://img.shields.io/badge/Open-The%20shop-eab93f?style=for-the-badge&labelColor=2a2110" alt="Open the shop"></a>
+  <a href="https://github.com/Sri8397/vijay-laxmi-store/releases/latest/download/VijayLaxmi.apk"><img src="https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android APK"></a><br>
   <sub>It runs on a free server that sleeps when nobody is visiting, so the first page can take about a minute.</sub>
 </p>
 
 ![The shop page, with bottles of mustard, groundnut, flaxseed and sesame oil](docs/shop.jpg)
+
+## Download the Android app
+
+**[Download VijayLaxmi.apk](https://github.com/Sri8397/vijay-laxmi-store/releases/latest/download/VijayLaxmi.apk)** (1.5 MB), for Android 8.0 or newer. [All releases](https://github.com/Sri8397/vijay-laxmi-store/releases)
+
+1. Download the APK on your phone and open it.
+2. If Android asks, allow your browser or file manager to install unknown apps.
+3. Tap **Install**. The app appears as **Vijay Laxmi**.
+
+It uses the same shop as the website: one account, the same orders. It does not update by itself, so download the new APK when there is one.
 
 ## Run it
 
@@ -58,7 +71,6 @@ Then open <http://127.0.0.1:3600>. Without Turso settings the data is kept in `s
 | `HOST` | The address to listen on. The default, `127.0.0.1`, is for this computer only; a hosted copy needs `0.0.0.0` |
 | `SITE_URL` | The public address, such as `https://example.com`. Render sets its own |
 | `SAVED_DIR` | The folder for the local database. The default is `saved` |
-| `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` | For the [Android app](#android-app) |
 
 ## Features
 
@@ -113,6 +125,7 @@ The tests check ordering, stock, accounts and the admin, then send bad and hosti
 | `server.js` | The API and file server |
 | `lib` | Accounts, products, orders, reviews and the database |
 | `web` | The Svelte front end |
+| `android` | The Android app |
 | `scripts` | Tests |
 | `saved` | The local database; not in the repository |
 | `docs` | The pictures on this page |
@@ -143,20 +156,20 @@ Render's free server sleeps after 15 minutes without visitors and takes about a 
 
 ## Android app
 
-The Play Store app is this site, installed: there is no second codebase, and changes to the site reach the app without a new upload.
+A native app in Kotlin and Jetpack Compose, in [`android`](android). It calls the website's own API, so prices, stock and orders are always the same in both. It has the shop, cart, checkout, orders with QR receipts, the account pages and the admin's orders, products and customers.
 
-<details>
-<summary>Publish it on the Play Store</summary>
+To build it you need the Android SDK and JDK 17 or newer.
 
-1. Put the site online (above). Note its address.
-2. Open [PWABuilder](https://www.pwabuilder.com), enter the address, choose **Package for stores**, then **Android**. Pick a package ID such as `in.vijaylaxmi.shop` and download the package. Keep the signing key and its passwords safe: updates need them.
-3. In Play Console, create the app and upload the `.aab` file.
-4. In Play Console under **App integrity**, copy the SHA-256 of the app signing key. Set `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` on the host (add the upload key's SHA-256 too, separated by a comma, to test the downloaded APK). Without this the app shows a browser bar.
-5. Store listing: privacy policy `https://your-site/privacy`, and the same page for account deletion. Play also asks for screenshots, a 512 px icon (`web/static/icon-512.png`), a 1024 × 500 banner and the data safety form (declare location: used to check the delivery range and shared with OpenStreetMap to look up the area; not stored).
+```sh
+cd android
+./gradlew :app:testDebugUnitTest    # starts a throwaway server, so Node.js is needed too
+./gradlew :app:assembleDebug        # calls a shop on your computer
+./gradlew :app:assembleRelease      # calls the live shop
+```
 
-A personal developer account created after 13 November 2023 must first run a [closed test with 12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465) before going live.
+A release is signed with your own key. Name it in `android/local.properties`, which git ignores: `SHOP_KEYSTORE_PATH`, `SHOP_KEYSTORE_PASSWORD`, `SHOP_KEY_ALIAS` and `SHOP_KEY_PASSWORD`. Keep the key safe: Android installs an update only if the same key signed it.
 
-</details>
+The wording and product facts are copied from the website. After changing them there, run `node android/make-text.js`.
 
 ## Data and credits
 
