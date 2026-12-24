@@ -53,8 +53,12 @@
       <h2>{session.user?.name}</h2>
       <p class="note">{session.user?.email}</p>
       <div class="actions">
-        <a class="btn btn-go" href="/orders" use:link>{t("myOrders")}</a>
-        {#if session.user?.role === "admin"}<a class="btn btn-line" href="/admin" use:link>{t("admin")}</a>{/if}
+        {#if session.user?.role === "admin"}
+          <a class="btn btn-go" href="/admin/orders" use:link>{t("orders")}</a>
+          <a class="btn btn-line" href="/admin/products" use:link>{t("products")}</a>
+        {:else}
+          <a class="btn btn-go" href="/orders" use:link>{t("myOrders")}</a>
+        {/if}
         <button type="button" class="btn btn-line" onclick={signOut}>{t("signOut")}</button>
       </div>
     </div>

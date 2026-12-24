@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { route, link } from "./lib/router.svelte.js";
   import { t } from "./lib/i18n.svelte.js";
-  import { session, loadProducts, loadSession } from "./lib/shop.svelte.js";
+  import { session, loadProducts, loadSession, isAdmin } from "./lib/shop.svelte.js";
   import Header from "./components/Header.svelte";
   import Footer from "./components/Footer.svelte";
   import Home from "./pages/Home.svelte";
@@ -21,6 +21,8 @@
   const members = { "/checkout": Checkout, "/orders": Orders, "/profile": Profile };
 
   const Page = $derived(route.path.startsWith("/products/") ? Product : open[route.path] || members[route.path]);
+  // Cart, checkout and My Orders are for customers.
+  const noBuying = $derived(isAdmin() && ["/cart", "/checkout", "/orders"].includes(route.path));
   const locked = $derived(Boolean(members[route.path]) && !session.user);
 
   onMount(() => {
@@ -30,16 +32,21 @@
 </script>
 
 <a class="skip" href="#main">Skip to content</a>
-{#if route.path === "/admin"}
-<AdminApp />
-{:else}
 <Header />
+{#if route.path === "/admin" || route.path.startsWith("/admin/")}
+<main id="main" class="page"><AdminApp /></main>
+{:else}
 {#key route.path}
   <main id="main" class="page">
     {#if !Page}
       <div class="state wrap"><p>{t("notFound")}</p><a class="btn btn-go" href="/" use:link>{t("home")}</a></div>
     {:else if members[route.path] && !session.ready}
       <div class="state"><div class="loader"></div><p>{t("loading")}</p></div>
+    {:else if noBuying}
+      <div class="state wrap">
+        <p>{t("adminNoOrder")}</p>
+        <a class="btn btn-go" href="/admin/orders" use:link>{t("orders")}</a>
+      </div>
     {:else if locked}
       <div class="state wrap">
         <p>{t("signInFirst")}</p>

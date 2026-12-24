@@ -149,6 +149,7 @@ async function run(name, env) {
     await other("POST", `/api/orders/${placed.id}/cancel`, null, 404);
 
     await admin("POST", "/api/auth/login", { email: "admin@shop.test", password: adminPassword });
+    await admin("POST", "/api/orders", { ...order, method: "pickup" }, 403); // the admin does not order
     assert.equal((await admin("GET", "/api/admin/orders")).length, 1);
     await admin("PUT", `/api/admin/orders/${placed.id}`, { status: "delivered" }, 400);
     await admin("PUT", `/api/admin/orders/${placed.id}`, { status: "confirmed" });
@@ -169,7 +170,19 @@ async function run(name, env) {
     await admin("PUT", `/api/admin/products/${sesame.id}`, sesame); // a local photo is accepted
     await admin("PUT", `/api/admin/products/${added.id}`, { ...added, active: false });
     assert.ok(!(await guest("GET", "/api/products")).some((p) => p.id === added.id));
-    await admin("DELETE", `/api/admin/products/${added.id}`);
+    // Photos from the admin's phone: JPEG only, and gone once nothing shows them.
+    const jpeg = (size) => `data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(size)]).toString("base64")}`;
+    const product = `/api/admin/products/${added.id}`;
+    await customer("PUT", product, { ...added, photo: jpeg(10) }, 403);
+    await admin("PUT", product, { ...added, photo: "data:image/svg+xml;base64,PHN2Zz4=" }, 400);
+    const pictured = await admin("PUT", product, { ...added, photo: jpeg(10) });
+    assert.match(pictured.image, /^\/photos\/[\w-]+\.jpg$/);
+    await admin("PUT", product, pictured); // saving again keeps it
+    await guest("GET", pictured.image);
+    const replaced = await admin("PUT", product, { ...pictured, photo: jpeg(100 * 1024) }); // past the usual limit
+    await guest("GET", pictured.image, null, 404);
+    await admin("DELETE", product);
+    await guest("GET", replaced.image, null, 404);
     await admin("DELETE", `/api/admin/products/${added.id}`, null, 404);
 
     await customer("PUT", "/api/profile", { name: "New Name", phone: "9876543210", address: "Patratu" });

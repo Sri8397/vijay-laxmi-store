@@ -8,6 +8,7 @@ const { openDb, insertProduct, updateProduct, listProducts } = require("./lib/db
 const { createAuth, publicUser, cleanProfile } = require("./lib/auth");
 const { cleanProduct, InvalidInput } = require("./lib/catalog");
 const { placeOrder, setStatus, listOrders } = require("./lib/orders");
+const { cleanPhoto, savePhoto, readPhoto, dropPhoto } = require("./lib/photos");
 const { productReviews, saveReview, removeReview } = require("./lib/reviews");
 const { pageInfo, withPageInfo, sitemap, robots } = require("./lib/page-info");
 
@@ -71,7 +72,7 @@ const clientIp = (req) =>
 
 /* ── API ──────────────────────────────────────────────────────────── */
 
-function readJson(req) {
+function readJson(req, maxBytes) {
   // Another site cannot send this content type without the browser asking first.
   if (!/^application\/json\b/i.test(req.headers["content-type"] || "")) {
     throw new HttpError(415, "Send JSON.");
@@ -81,7 +82,7 @@ function readJson(req) {
     let size = 0;
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 32 * 1024) return reject(new HttpError(413, "Too much data."));
+      if (size > maxBytes) return reject(new HttpError(413, "Too much data."));
       chunks.push(chunk);
     });
     req.on("end", () => {
@@ -99,8 +100,8 @@ function readJson(req) {
 
 const routes = [];
 /** `access` is "anyone", "user" or "admin". */
-const on = (method, pattern, access, handler) =>
-  routes.push({ method, access, handler, pattern: new RegExp(`^/api${pattern.replace(/:id/g, "([^/]+)")}$`) });
+const on = (method, pattern, access, handler, maxBytes = 32 * 1024) =>
+  routes.push({ method, access, handler, maxBytes, pattern: new RegExp(`^/api${pattern.replace(/:id/g, "([^/]+)")}$`) });
 
 const found = (value) => {
   if (!value) throw new HttpError(404, "Not found.");
@@ -166,6 +167,7 @@ on("DELETE", "/account", "user", async ({ body, req, res, user }) => {
 on("GET", "/orders", "user", ({ user }) => listOrders(db, user.id));
 
 on("POST", "/orders", "user", ({ body, user }) => {
+  if (user.role === "admin") throw new HttpError(403, "The admin account cannot place orders.");
   limit(`order ${user.id}`, 20, 60);
   return placeOrder(db, user, body);
 });
@@ -179,21 +181,37 @@ on("POST", "/orders/:id/cancel", "user", ({ user, id }) =>
 
 on("GET", "/admin/products", "admin", () => listProducts(db));
 
+// A product may arrive with a new photo inside it, so it can be much bigger.
+const WITH_PHOTO = 1536 * 1024;
+
+/** The product is checked before its photo is saved, so a refused one leaves nothing behind. */
+function readProduct(body, id) {
+  const photo = body.photo ? cleanPhoto(body.photo) : null;
+  return { product: cleanProduct(photo ? { ...body, image: "" } : body, id), photo };
+}
+const imageOf = (id) => db.get("SELECT image FROM products WHERE id = ?", [id]);
+
 on("POST", "/admin/products", "admin", async ({ body }) => {
-  const product = cleanProduct(body);
+  const { product, photo } = readProduct(body);
+  if (photo) product.image = await savePhoto(db, photo);
   await insertProduct(db, product);
   return product;
-});
+}, WITH_PHOTO);
 
 on("PUT", "/admin/products/:id", "admin", async ({ body, id }) => {
-  const product = cleanProduct(body, id);
-  if (!(await updateProduct(db, product))) throw new HttpError(404, "Not found.");
+  const { product, photo } = readProduct(body, id);
+  const before = found(await imageOf(id));
+  if (photo) product.image = await savePhoto(db, photo);
+  await updateProduct(db, product);
+  if (before.image !== product.image) await dropPhoto(db, before.image);
   return product;
-});
+}, WITH_PHOTO);
 
 on("DELETE", "/admin/products/:id", "admin", async ({ id }) => {
-  if (!(await db.run("DELETE FROM products WHERE id = ?", [id]))) throw new HttpError(404, "Not found.");
+  const before = found(await imageOf(id));
+  await db.run("DELETE FROM products WHERE id = ?", [id]);
   await db.run("DELETE FROM reviews WHERE product_id = ?", [id]);
+  await dropPhoto(db, before.image);
   return { ok: true };
 });
 
@@ -219,7 +237,7 @@ async function api(req, res, pathname) {
       if (route.access !== "anyone" && !user) throw new HttpError(401, "Sign in first.");
       if (route.access === "admin" && user.role !== "admin") throw new HttpError(403, "Only the mill admin can do that.");
       // Every change needs a JSON body, even an empty one.
-      const body = req.method === "GET" ? {} : await readJson(req);
+      const body = req.method === "GET" ? {} : await readJson(req, route.maxBytes);
       return sendJson(res, 200, await route.handler({ req, res, user, body, id: match[1] }));
     }
     throw new HttpError(404, "Not found.");
@@ -262,12 +280,19 @@ function send(req, res, status, type, body, cache = "no-cache") {
 // Pages still open when the database cannot be reached; the shop inside them says so.
 const activeProducts = () => listProducts(db, { onlyActive: true }).catch(() => []);
 
-const APP_PATHS = /^\/(|shop|cart|contact|privacy|login|register|checkout|orders|profile|admin|products\/[^/]+)$/;
+const APP_PATHS = /^\/(|shop|cart|contact|privacy|login|register|checkout|orders|profile|admin|admin\/orders|admin\/products|products\/[^/]+)$/;
 
 async function pages(req, res, pathname) {
   if (req.method !== "GET" && req.method !== "HEAD") return send(req, res, 405, "text/plain", Buffer.from("Method not allowed"));
   if (pathname === "/.well-known/assetlinks.json" && ANDROID_APP.length) {
     return send(req, res, 200, "application/json", Buffer.from(JSON.stringify(ANDROID_APP)));
+  }
+  if (pathname.startsWith("/photos/")) {
+    const photo = await readPhoto(db, pathname);
+    // A changed photo gets a new name, so each can be kept for good.
+    return photo
+      ? send(req, res, 200, "image/jpeg", photo, "public, max-age=31536000, immutable")
+      : send(req, res, 404, "text/plain", Buffer.from("Not found"));
   }
   if (pathname === "/robots.txt") return send(req, res, 200, "text/plain", Buffer.from(robots(SITE_URL)));
   if (pathname === "/sitemap.xml") {

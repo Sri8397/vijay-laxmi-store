@@ -13,6 +13,9 @@ export const session = $state({ user: null, ready: false });
 // An expired session shows as signed out, with a way to sign in again.
 onSignedOut(() => (session.user = null));
 
+/** The mill's login. It manages orders and products, and cannot order. */
+export const isAdmin = () => session.user?.role === "admin";
+
 export async function loadProducts() {
   try {
     catalog.products = await api("/products");

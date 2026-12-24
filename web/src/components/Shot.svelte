@@ -10,7 +10,7 @@
   };
 </script>
 
-<div class="shot" class:contain={contain || src.includes("emergentagent") || src.startsWith("/products/")}>
+<div class="shot" class:contain={contain || src.includes("emergentagent") || src.startsWith("/products/") || src.startsWith("/photos/") || src.startsWith("data:")}>
   {#if src && failed !== src}
     <img {src} {alt} loading="lazy" referrerpolicy="no-referrer" onerror={() => (failed = src)} />
   {:else}

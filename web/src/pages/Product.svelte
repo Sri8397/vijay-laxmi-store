@@ -5,7 +5,7 @@
   import Reviews from "../components/Reviews.svelte";
   import { route, link } from "../lib/router.svelte.js";
   import { t, local } from "../lib/i18n.svelte.js";
-  import { catalog, rupees } from "../lib/shop.svelte.js";
+  import { catalog, rupees, isAdmin } from "../lib/shop.svelte.js";
 
   const product = $derived(catalog.products.find((p) => `/products/${encodeURIComponent(p.id)}` === route.path));
 </script>
@@ -23,11 +23,13 @@
         <p>{local(product, "description")}</p>
         <p><span class="pill">{product.weight}</span> <span class="pill">{product.stock ? t("inStock") : t("outOfStock")}</span></p>
         <p class="price">{rupees(product.price)}</p>
-        <div class="actions">
-          <AddButton {product} />
-          <a class="btn btn-line" href="/cart" use:link>{t("cart")}</a>
-        </div>
-        <p class="note">{t("cartNote")}</p>
+        {#if !isAdmin()}
+          <div class="actions">
+            <AddButton {product} />
+            <a class="btn btn-line" href="/cart" use:link>{t("cart")}</a>
+          </div>
+          <p class="note">{t("cartNote")}</p>
+        {/if}
       </div>
     </div>
     <ProductInfo {product} />

@@ -22,8 +22,8 @@ Open <http://127.0.0.1:3600>. Without Turso settings the data is kept in `saved/
 
 - **Check the oil prices.** Mustard oil (₹220) comes from the mill's preview site. Groundnut, flaxseed, yellow mustard and sesame come from labels in an older shelf photo, so they may be out of date. All are listed as 1 L with a stock of 50.
 - **The 5 L sizes, virgin coconut oil and almond oil have sample prices** and are shown. Correct or hide them at `/admin`, which has its own sign in.
-- **500 ml coconut oil, flours and spices are hidden.** Their prices are samples. Edit each in the Admin dashboard, then tick Active.
-- **Photos:** the oil photos in `web/static/products` show the old price stickers. The logo and mustard bottle load from the preview site's file host.
+- **500 ml coconut oil, flours and spices are hidden.** Their prices are samples. Edit each on the admin's Products page, then switch on **In shop**.
+- **Photos:** the oil photos in `web/static/products` show the old price stickers. The logo and mustard bottle load from the preview site's file host. To replace one, edit the product and choose a picture from the gallery or take one. New photos are shrunk and kept in the database.
 
 ## Put it online
 

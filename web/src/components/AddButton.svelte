@@ -1,7 +1,7 @@
 <script>
   import { tick } from "svelte";
   import { t, local } from "../lib/i18n.svelte.js";
-  import { cart, addToCart, setQty } from "../lib/shop.svelte.js";
+  import { cart, addToCart, setQty, isAdmin } from "../lib/shop.svelte.js";
   let { product } = $props();
   let plus = $state();
 
@@ -16,7 +16,9 @@
   }
 </script>
 
-{#if qty && product.stock}
+{#if isAdmin()}
+  <!-- The admin does not order. -->
+{:else if qty && product.stock}
   <div class="stepper fill" role="group" aria-label="{t('qty')}: {local(product, 'name')}">
     <button type="button" aria-label="−1" onclick={() => setQty(product.id, qty - 1, product.stock)}>−</button>
     <span aria-live="polite">{#key qty}<span class="flip">{qty}</span>{/key}</span>
