@@ -41,10 +41,15 @@ export async function signOut() {
   session.user = null;
 }
 
+const MAX_LINES = 30; // the server takes no more
+
 function readCart() {
   try {
+    // Anyone can edit what the browser keeps, so only whole, sensible lines are read back.
     const saved = JSON.parse(localStorage.getItem("cart"));
-    return Array.isArray(saved) ? saved.filter((l) => l && l.id && l.qty > 0) : [];
+    const good = (l) => typeof l?.id === "string" && l.id.length <= 64 && Number.isInteger(l.qty) && l.qty > 0 && l.qty <= 99;
+    const lines = Array.isArray(saved) ? saved.filter(good).map(({ id, qty }) => [id, { id, qty }]) : [];
+    return [...new Map(lines).values()].slice(0, MAX_LINES);
   } catch {
     return [];
   }
@@ -76,7 +81,7 @@ export function setQty(id, qty, max = 99) {
   if (next < 1) {
     if (index >= 0) cart.lines.splice(index, 1);
   } else if (index >= 0) cart.lines[index].qty = next;
-  else cart.lines.push({ id, qty: next });
+  else if (cart.lines.length < MAX_LINES) cart.lines.push({ id, qty: next });
   keep();
 }
 

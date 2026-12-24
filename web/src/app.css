@@ -213,6 +213,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outli
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
 .save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .save-row .btn { min-width: 10rem; }
+.fold summary { font-weight: 600; cursor: pointer; }
+.fold form { justify-items: start; max-width: 28rem; margin-top: 1rem; }
+.fold .field { justify-self: stretch; }
 .danger summary { color: var(--danger); font-weight: 600; cursor: pointer; }
 .danger form { justify-items: start; max-width: 28rem; margin-top: 1rem; }
 .danger .field { justify-self: stretch; }
@@ -231,6 +234,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outli
 .order-row:focus-visible { outline-offset: -2px; }
 .order-info, .order-info > span { display: block; }
 .order-info .note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.person { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1.1rem; overflow-wrap: anywhere; }
 .state-line { display: flex; justify-content: center; margin-top: 1rem; }
 
 /* ---------- receipt ---------- */
@@ -303,6 +307,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outli
 .toggle[aria-checked="true"] i { background: var(--accent); }
 .toggle[aria-checked="true"] i::after { translate: 1rem 0; background: #221b16; }
 .editor { width: min(100% - 2rem, 46rem); margin: auto; padding: 0; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; }
+.editor.narrow-box { width: min(100% - 2rem, 28rem); }
+.reset-body { display: grid; gap: 0.9rem; padding: 1.1rem 1.25rem; overflow: auto; }
+.reset-body .secret { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.08em; user-select: all; overflow-wrap: anywhere; }
 .editor::backdrop { background: rgb(0 0 0 / 0.6); }
 .editor form { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
 .editor header, .editor footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.8rem 1.25rem; }

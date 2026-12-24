@@ -23,7 +23,7 @@ services:
         sync: false
       - key: ANDROID_CERT_SHA256
         sync: false
-      - key: ADMIN_EMAIL
+      - key: ADMIN_PHONE
         sync: false
       - key: ADMIN_PASSWORD
         sync: false

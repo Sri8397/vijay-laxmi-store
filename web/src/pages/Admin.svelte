@@ -2,6 +2,7 @@
   // The mill's own screen, in English.
   import OrderCard from "../components/OrderCard.svelte";
   import AdminProducts from "../components/AdminProducts.svelte";
+  import AdminCustomers from "../components/AdminCustomers.svelte";
   import RefreshButton from "../components/RefreshButton.svelte";
   import OrderList from "../components/OrderList.svelte";
   import OrderTabs from "../components/OrderTabs.svelte";
@@ -13,8 +14,9 @@
 
   const MOVE = { confirmed: "Confirm", out_for_delivery: "Send out", ready: "Ready for pickup", delivered: "Mark completed" };
 
-  // Orders and products are two pages; /admin itself is the orders one.
-  const tab = $derived(route.path === "/admin/products" ? "products" : "orders");
+  // Orders, products and customers are separate pages; /admin itself is the orders one.
+  const tab = $derived({ "/admin/products": "products", "/admin/customers": "customers" }[route.path] ?? "orders");
+  let customers = $state(null);
   let products = $state(null);
   let orders = $state(null);
   let error = $state("");
@@ -29,7 +31,7 @@
 
   async function load() {
     try {
-      [products, orders] = await Promise.all([api("/admin/products"), api("/admin/orders")]);
+      [products, orders, customers] = await Promise.all([api("/admin/products"), api("/admin/orders"), api("/admin/customers")]);
       updated = new Date();
       error = "";
     } catch (e) {
@@ -69,6 +71,8 @@
 <div class="wrap">
   {#if tab === "products"}
   <AdminProducts {products} {change} reload={load} {updated} {error} />
+  {:else if tab === "customers"}
+  <AdminCustomers {customers} {change} reload={load} {updated} {error} />
   {:else}
   <div class="head">
     <h1>{wanted ? "Order details" : "Orders"}</h1>

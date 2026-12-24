@@ -4,6 +4,7 @@
   import { api } from "../lib/api.js";
   import mill from "../../../lib/mill.json";
   import { parseAddress, joinAddress, showAddress } from "../lib/address.js";
+  import { nameRules, phoneRules } from "../lib/rules.js";
   import AddressFields from "../components/AddressFields.svelte";
   import { session, catalog, cart, cartItems, cartTotal, clearCart, loadProducts, rupees } from "../lib/shop.svelte.js";
 
@@ -95,8 +96,8 @@
               </label>
             {/each}
           </fieldset>
-          <label class="field"><span>{t("name")}</span><input bind:value={form.name} required maxlength="80" autocomplete="name" /></label>
-          <label class="field"><span>{t("phone")}</span><input type="tel" bind:value={form.phone} required maxlength="20" autocomplete="tel" /></label>
+          <label class="field"><span>{t("name")}</span><input bind:value={form.name} {...nameRules()} required autocomplete="name" /></label>
+          <label class="field"><span>{t("phone")}</span><input type="tel" bind:value={form.phone} {...phoneRules()} required autocomplete="tel" /></label>
           {#if form.method === "delivery"}
             <AddressFields bind:parts={address} required onposition={(position) => (location = position)}>
               {#snippet status()}

@@ -1,6 +1,7 @@
 // A photo from the gallery or camera, made small enough to keep with the shop.
 // Drawing it afresh also leaves behind where and when it was taken.
 const LONGEST = 1000;
+const MAX_FILE = 15 * 1024 * 1024;
 
 /** `source` is a chosen file or a playing video. Resolves to a JPEG data address. */
 export async function shrink(source) {
@@ -8,6 +9,8 @@ export async function shrink(source) {
   let url = "";
   try {
     if (source instanceof Blob) {
+      if (!source.type.startsWith("image/")) throw new Error("That file is not a picture.");
+      if (source.size > MAX_FILE) throw new Error("That photo is over 15 MB. Choose a smaller one.");
       picture = new Image();
       picture.src = url = URL.createObjectURL(source);
       await picture.decode();

@@ -169,7 +169,7 @@ function penalty(dark) {
 }
 
 /** Rows of modules, true for dark. */
-export function qrModules(text) {
+function qrModules(text) {
   const bytes = [...new TextEncoder().encode(text)];
   const version = VERSIONS.findIndex(([total, check, blocks], i) => bytes.length + (i < 9 ? 2 : 3) <= total - check * blocks) + 1;
   if (!version) throw new Error("Too long for a QR code here");

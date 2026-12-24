@@ -99,7 +99,7 @@ function visitor(base) {
 
 async function run(name, env) {
   const adminPassword = crypto.randomBytes(12).toString("hex");
-  const settings = { ADMIN_EMAIL: "admin@shop.test", ADMIN_PASSWORD: adminPassword, ANDROID_PACKAGE: "com.example.shop", ANDROID_CERT_SHA256: "AA:BB", ...env };
+  const settings = { ADMIN_PHONE: "9999900000", ADMIN_PASSWORD: adminPassword, ANDROID_PACKAGE: "com.example.shop", ANDROID_CERT_SHA256: "AA:BB", ...env };
   const { child, base } = await startShop(settings);
   try {
     const guest = visitor(base);
@@ -114,16 +114,16 @@ async function run(name, env) {
 
     await guest("GET", "/api/orders", null, 401);
     await guest("GET", "/api/admin/orders", null, 401);
-    await guest("POST", "/api/auth/register", { email: "a@shop.test" }, 415, "text/plain");
+    await guest("POST", "/api/auth/register", { phone: "9876543210" }, 415, "text/plain");
 
     const password = crypto.randomBytes(9).toString("hex");
-    const account = { name: "Test Buyer", email: "buyer@shop.test", phone: "98765 43210", password, role: "admin" };
+    const account = { name: "Test Buyer", phone: "98765 43210", password, role: "admin" };
     const { user } = await customer("POST", "/api/auth/register", account);
     assert.equal(user.role, "customer", "signing up never makes an admin");
     assert.ok(!("password" in user));
     await customer("POST", "/api/auth/register", account, 400);
     await customer("GET", "/api/admin/orders", null, 403);
-    await guest("POST", "/api/auth/login", { email: account.email, password: "wrong-password" }, 401);
+    await guest("POST", "/api/auth/login", { phone: account.phone, password: "wrong-password" }, 401);
 
     const order = {
       method: "delivery", name: "Test Buyer", phone: "9876543210", address: "New Market, Patratu",
@@ -144,11 +144,11 @@ async function run(name, env) {
     assert.equal(placed.total, 440, "the shop's price counts, not the browser's");
     assert.equal(await stock(), 48);
 
-    await other("POST", "/api/auth/register", { ...account, email: "other@shop.test" });
+    await other("POST", "/api/auth/register", { ...account, phone: "9876500001" });
     assert.deepEqual(await other("GET", "/api/orders"), []);
     await other("POST", `/api/orders/${placed.id}/cancel`, null, 404);
 
-    await admin("POST", "/api/auth/login", { email: "admin@shop.test", password: adminPassword });
+    await admin("POST", "/api/auth/login", { phone: "9999900000", password: adminPassword });
     await admin("POST", "/api/orders", { ...order, method: "pickup" }, 403); // the admin does not order
     assert.equal((await admin("GET", "/api/admin/orders")).length, 1);
     await admin("PUT", `/api/admin/orders/${placed.id}`, { status: "delivered" }, 400);
@@ -171,7 +171,7 @@ async function run(name, env) {
     await admin("PUT", `/api/admin/products/${added.id}`, { ...added, active: false });
     assert.ok(!(await guest("GET", "/api/products")).some((p) => p.id === added.id));
     // Photos from the admin's phone: JPEG only, and gone once nothing shows them.
-    const jpeg = (size) => `data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(size)]).toString("base64")}`;
+    const jpeg = (size) => `data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(size), Buffer.from([0xff, 0xd9])]).toString("base64")}`;
     const product = `/api/admin/products/${added.id}`;
     await customer("PUT", product, { ...added, photo: jpeg(10) }, 403);
     await admin("PUT", product, { ...added, photo: "data:image/svg+xml;base64,PHN2Zz4=" }, 400);
@@ -185,13 +185,45 @@ async function run(name, env) {
     await guest("GET", replaced.image, null, 404);
     await admin("DELETE", `/api/admin/products/${added.id}`, null, 404);
 
+    // A forgotten password: the mill sets a new one, which signs the customer out.
+    await customer("GET", "/api/admin/customers", null, 403);
+    const customers = await admin("GET", "/api/admin/customers");
+    assert.ok(customers.some((c) => c.id === user.id));
+    assert.ok(customers.every((c) => Object.keys(c).join() === "id,name,phone"), "no password, hashed or not");
+    const reset = `/api/admin/customers/${user.id}/password`;
+    const fresh = crypto.randomBytes(9).toString("hex");
+    await customer("PUT", reset, { password: fresh }, 403);
+    await admin("PUT", reset, { password: "short" }, 400);
+    const mill = (await admin("GET", "/api/auth/me")).user;
+    await admin("PUT", `/api/admin/customers/${mill.id}/password`, { password: fresh }, 404);
+    await admin("PUT", reset, { password: fresh });
+    await customer("GET", "/api/orders", null, 401);
+    await customer("POST", "/api/auth/login", { phone: account.phone, password }, 401);
+    await customer("POST", "/api/auth/login", { phone: account.phone, password: fresh });
+    await admin("PUT", reset, { password });
+    await customer("POST", "/api/auth/login", { phone: account.phone, password });
+
+    // Changing your own password: the current one is needed, and other devices are signed out.
+    const device = visitor(base);
+    await device("POST", "/api/auth/login", { phone: account.phone, password });
+    await guest("PUT", "/api/password", { current: password, password: fresh }, 401);
+    await customer("PUT", "/api/password", { current: "wrong-password", password: fresh }, 400);
+    await customer("PUT", "/api/password", { current: password, password: "short" }, 400);
+    await admin("PUT", "/api/password", { current: adminPassword, password: fresh }, 400);
+    await customer("PUT", "/api/password", { current: password, password: fresh });
+    await customer("GET", "/api/orders"); // still signed in here
+    await device("GET", "/api/orders", null, 401);
+    await device("POST", "/api/auth/login", { phone: account.phone, password }, 401);
+    await device("POST", "/api/auth/login", { phone: account.phone, password: fresh });
+    await customer("PUT", "/api/password", { current: fresh, password });
+
     await customer("PUT", "/api/profile", { name: "New Name", phone: "9876543210", address: "Patratu" });
     assert.equal((await customer("GET", "/api/auth/me")).user.name, "New Name");
     await customer("POST", "/api/auth/logout");
     await customer("GET", "/api/orders", null, 401);
 
     // Deleting an account: not with an order open, and the order book keeps no personal details.
-    await customer("POST", "/api/auth/login", { email: account.email, password });
+    await customer("POST", "/api/auth/login", { phone: account.phone, password });
     const open = await customer("POST", "/api/orders", order);
     await customer("DELETE", "/api/account", { password }, 400);
     await customer("POST", `/api/orders/${open.id}/cancel`);
@@ -199,14 +231,14 @@ async function run(name, env) {
     await admin("DELETE", "/api/account", { password: adminPassword }, 400);
     await customer("DELETE", "/api/account", { password });
     await customer("GET", "/api/orders", null, 401);
-    await guest("POST", "/api/auth/login", { email: account.email, password }, 401);
+    await guest("POST", "/api/auth/login", { phone: account.phone, password }, 401);
     for (const o of await admin("GET", "/api/admin/orders")) {
       assert.deepEqual([o.name, o.phone, o.address, o.userId], ["Deleted account", "", "", ""]);
     }
 
     // Reviews: only after delivery, one per person, and they leave with the account.
     const buyer = visitor(base);
-    await buyer("POST", "/api/auth/register", { ...account, name: "Asha Devi", email: "asha@shop.test" });
+    await buyer("POST", "/api/auth/register", { ...account, name: "Asha Devi", phone: "9876500002" });
     const reviews = `/api/products/${oil.id}/reviews`;
     await guest("POST", reviews, { rating: 5 }, 401);
     await buyer("POST", reviews, { rating: 5 }, 400);
@@ -230,6 +262,28 @@ async function run(name, env) {
   }
 }
 
+/** A database from when sign-in was by email: its accounts carry on, by phone number. */
+async function oldAccounts(folder) {
+  const password = crypto.randomBytes(9).toString("hex");
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = `${salt}:${crypto.scryptSync(password, salt, 64).toString("hex")}`;
+  const file = new DatabaseSync(path.join(folder, "shop.db"));
+  file.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password TEXT NOT NULL,
+    role TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, address TEXT NOT NULL)`);
+  file.prepare("INSERT INTO users VALUES (?, ?, ?, ?, ?, ?, ?)").run("old-1", "old@shop.test", hash, "customer", "Old Friend", "+919876511111", "Patratu");
+  file.close();
+  for (const start of ["first start", "second start"]) {
+    const { child, base } = await startShop({ SAVED_DIR: folder });
+    try {
+      const { user } = await visitor(base)("POST", "/api/auth/login", { phone: "98765 11111", password });
+      assert.deepEqual(user, { id: "old-1", name: "Old Friend", phone: "9876511111", address: "Patratu", role: "customer" }, start);
+    } finally {
+      child.kill();
+    }
+  }
+  console.log("ok  accounts made with email");
+}
+
 (async () => {
   // Monday 4 PM, Monday 6 PM and Saturday 6 PM in India.
   assert.equal(deliveryDate(new Date("2026-12-21T10:30:00Z")), "2026-12-21");
@@ -242,6 +296,7 @@ async function run(name, env) {
   const turso = fakeTurso(token);
   try {
     await run("database file", { SAVED_DIR: temp });
+    await oldAccounts(fs.mkdtempSync(path.join(temp, "old-")));
     const port = await listen(turso);
     await run("Turso client", { SAVED_DIR: temp, TURSO_DATABASE_URL: `http://127.0.0.1:${port}`, TURSO_AUTH_TOKEN: token });
   } finally {

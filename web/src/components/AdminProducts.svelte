@@ -75,7 +75,7 @@
         <button type="button" aria-pressed={filter === key} onclick={() => (filter = key)}>{label} ({products.filter(test).length})</button>
       {/each}
     </div>
-    <input type="search" bind:value={search} placeholder="Search products" aria-label="Search products" />
+    <input type="search" bind:value={search} maxlength="80" placeholder="Search products" aria-label="Search products" />
   </div>
 
   {#if !listed.length}<p class="state">No products match.</p>{/if}
@@ -120,8 +120,8 @@
             <select bind:value={editing.category}><option value="oil">Oil</option><option value="flour">Flour</option><option value="spice">Spice</option></select>
           </label>
           <label class="field"><span>Size</span><input bind:value={editing.weight} required maxlength="30" placeholder="1 L, 5 kg" /></label>
-          <label class="field"><span>Price (₹)</span><input type="number" bind:value={editing.price} required min="1" max="100000" /></label>
-          <label class="field"><span>Stock</span><input type="number" bind:value={editing.stock} required min="0" max="100000" /></label>
+          <label class="field"><span>Price (₹)</span><input type="number" bind:value={editing.price} required min="1" max="100000" step="1" inputmode="numeric" /></label>
+          <label class="field"><span>Stock</span><input type="number" bind:value={editing.stock} required min="0" max="100000" step="1" inputmode="numeric" /></label>
           <label class="field wide"><span>Description</span><textarea bind:value={editing.description} maxlength="600"></textarea></label>
           <label class="field wide"><span>Description (Hindi)</span><textarea bind:value={editing.description_hi} maxlength="600" lang="hi"></textarea></label>
           <label class="tick wide"><input type="checkbox" bind:checked={editing.active} /> Show in the shop</label>

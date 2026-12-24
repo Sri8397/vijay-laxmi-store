@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
 const { openDb, insertProduct, updateProduct, listProducts } = require("./lib/db");
-const { createAuth, publicUser, cleanProfile } = require("./lib/auth");
+const { createAuth, publicUser, phoneOf } = require("./lib/auth");
 const { cleanProduct, InvalidInput } = require("./lib/catalog");
 const { placeOrder, setStatus, listOrders } = require("./lib/orders");
 const { cleanPhoto, savePhoto, readPhoto, dropPhoto } = require("./lib/photos");
@@ -58,17 +58,22 @@ class HttpError extends Error {
 /* ── Limits on guessing passwords and making accounts ─────────────── */
 
 const attempts = new Map();
+const MAX_TRACKED = 5000;
 function limit(key, max, minutes) {
   const now = Date.now();
-  if (attempts.size > 5000) attempts.clear();
+  if (attempts.size >= MAX_TRACKED) {
+    // Old ones go first; flooding it must not clear everyone's limit at once.
+    for (const [old, entry] of attempts) if (entry.until < now || attempts.size >= MAX_TRACKED) attempts.delete(old);
+  }
   const entry = attempts.get(key);
   if (!entry || entry.until < now) return attempts.set(key, { count: 1, until: now + minutes * 60000 });
   if (++entry.count > max) throw new HttpError(429, "Too many tries. Wait a few minutes and try again.");
 }
 
 // Behind a host's proxy the last address in the list is the one the proxy saw.
+// Without one (plain http, on your own computer) anyone could write that header.
 const clientIp = (req) =>
-  String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",").pop().trim();
+  String((SECURE && req.headers["x-forwarded-for"]) || req.socket.remoteAddress).split(",").pop().trim();
 
 /* ── API ──────────────────────────────────────────────────────────── */
 
@@ -88,7 +93,7 @@ function readJson(req, maxBytes) {
     req.on("end", () => {
       try {
         const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
-        if (!body || typeof body !== "object") throw new Error();
+        if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error();
         resolve(body);
       } catch {
         reject(new HttpError(400, "That is not valid JSON."));
@@ -107,7 +112,6 @@ const found = (value) => {
   if (!value) throw new HttpError(404, "Not found.");
   return value;
 };
-const newestFirst = (orders) => [...orders].reverse();
 
 on("GET", "/products", "anyone", () => listProducts(db, { onlyActive: true }));
 
@@ -127,16 +131,18 @@ on("DELETE", "/reviews/:id", "user", async ({ user, id }) => {
 on("GET", "/auth/me", "anyone", ({ user }) => ({ user: user ? publicUser(user) : null }));
 
 on("POST", "/auth/register", "anyone", async ({ body, req, res }) => {
-  limit(`register ${clientIp(req)}`, 10, 60);
+  limit(`register ${clientIp(req)}`, 30, 60);
   const user = await auth.addUser(body);
   res.setHeader("Set-Cookie", await auth.startSession(user, SECURE));
   return { user: publicUser(user) };
 });
 
 on("POST", "/auth/login", "anyone", async ({ body, req, res }) => {
-  limit(`login ${clientIp(req)} ${String(body.email).toLowerCase()}`, 8, 10);
-  const user = await auth.signIn(body.email, body.password);
-  if (!user) throw new HttpError(401, "Wrong email or password.");
+  const phone = phoneOf(body.phone); // so writing a number another way gives no extra guesses
+  limit(`login-from ${clientIp(req)}`, 40, 10); // many accounts from one place
+  limit(`login ${clientIp(req)} ${phone}`, 8, 10); // many guesses at one account
+  const user = await auth.signIn(body.phone, body.password);
+  if (!user) throw new HttpError(401, "Wrong phone number or password.");
   res.setHeader("Set-Cookie", await auth.startSession(user, SECURE));
   return { user: publicUser(user) };
 });
@@ -146,15 +152,13 @@ on("POST", "/auth/logout", "anyone", async ({ req, res }) => {
   return { user: null };
 });
 
-on("PUT", "/profile", "user", async ({ body, user }) => {
-  const profile = cleanProfile(body);
-  await db.run("UPDATE users SET name = ?, phone = ?, address = ? WHERE id = ?", [
-    profile.name,
-    profile.phone,
-    profile.address,
-    user.id,
-  ]);
-  return { user: publicUser({ ...user, ...profile }) };
+on("PUT", "/profile", "user", async ({ body, user }) => ({ user: publicUser(await auth.updateProfile(user, body)) }));
+
+on("PUT", "/password", "user", async ({ body, res, user }) => {
+  limit(`password ${user.id}`, 5, 10);
+  await auth.changePassword(user, body.current, body.password);
+  res.setHeader("Set-Cookie", await auth.startSession(user, SECURE));
+  return { ok: true };
 });
 
 on("DELETE", "/account", "user", async ({ body, req, res, user }) => {
@@ -215,10 +219,21 @@ on("DELETE", "/admin/products/:id", "admin", async ({ id }) => {
   return { ok: true };
 });
 
+// Never the password, not even its hash.
+on("GET", "/admin/customers", "admin", () =>
+  db.query("SELECT id, name, phone FROM users WHERE role = 'customer' ORDER BY name COLLATE NOCASE"));
+
+on("PUT", "/admin/customers/:id/password", "admin", async ({ body, id }) => {
+  const phone = found(await auth.resetPassword(id, body.password));
+  // Wrong guesses made before calling the mill must not keep them waiting.
+  for (const key of attempts.keys()) if (key.startsWith("login ") && key.endsWith(` ${phone}`)) attempts.delete(key);
+  return { ok: true };
+});
+
 on("GET", "/admin/orders", "admin", () => listOrders(db));
 
 on("PUT", "/admin/orders/:id", "admin", ({ body, id }) =>
-  setStatus(db, id, String(body.status), (order) => {
+  setStatus(db, id, typeof body.status === "string" ? body.status : "", (order) => {
     if (!order) throw new HttpError(404, "Not found.");
   })
 );
@@ -280,7 +295,7 @@ function send(req, res, status, type, body, cache = "no-cache") {
 // Pages still open when the database cannot be reached; the shop inside them says so.
 const activeProducts = () => listProducts(db, { onlyActive: true }).catch(() => []);
 
-const APP_PATHS = /^\/(|shop|cart|contact|privacy|login|register|checkout|orders|profile|admin|admin\/orders|admin\/products|products\/[^/]+)$/;
+const APP_PATHS = /^\/(|shop|cart|contact|privacy|login|register|checkout|orders|profile|admin|admin\/orders|admin\/products|admin\/customers|products\/[^/]+)$/;
 
 async function pages(req, res, pathname) {
   if (req.method !== "GET" && req.method !== "HEAD") return send(req, res, 405, "text/plain", Buffer.from("Method not allowed"));
@@ -332,14 +347,19 @@ const server = http.createServer((req, res) => {
   });
 });
 
+// A request that never finishes is dropped.
+server.requestTimeout = 60000;
+
 async function start() {
   db = await openDb({ url: TURSO_URL, token: process.env.TURSO_AUTH_TOKEN, file: path.join(SAVED_DIR, "shop.db") });
   auth = createAuth(db);
-  if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
-    await auth.ensureAdmin(process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD);
+  const { ADMIN_PHONE, ADMIN_PASSWORD, ADMIN_EMAIL } = process.env;
+  if (ADMIN_PHONE && ADMIN_PASSWORD) {
+    await auth.ensureAdmin(ADMIN_PHONE, ADMIN_PASSWORD);
   } else if (!(await db.get("SELECT id FROM users WHERE role = 'admin'"))) {
-    console.log("No admin yet: set ADMIN_EMAIL and ADMIN_PASSWORD to use the dashboard.");
+    console.log("No admin yet: set ADMIN_PHONE and ADMIN_PASSWORD to use the dashboard.");
   }
+  if (ADMIN_EMAIL && !ADMIN_PHONE) console.log("ADMIN_EMAIL is no longer used: put ADMIN_PHONE in its place.");
   server.listen(PORT, HOST, () =>
     console.log(`Vijay Laxmi shop on http://${HOST}:${PORT}, ${TURSO_URL ? "Turso database" : "local database file"}`)
   );

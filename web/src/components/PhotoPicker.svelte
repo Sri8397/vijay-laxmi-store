@@ -18,8 +18,9 @@
     error = "";
     try {
       photo = await shrink(source);
-    } catch {
-      error = "Could not read that photo. Try a JPG or PNG.";
+    } catch (e) {
+      // Our own messages say why; the browser's decoding errors do not help.
+      error = e.message.startsWith("That ") ? e.message : "Could not read that photo. Try a JPG or PNG.";
     }
   }
 

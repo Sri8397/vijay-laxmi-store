@@ -10,13 +10,17 @@ Node.js 22.13 or newer.
 
 ```sh
 npm install
-cp .env.example .env    # set the admin email and password
+cp .env.example .env    # set the admin phone number and password
 npm start               # builds, then serves; reads .env
 ```
 
 Open <http://127.0.0.1:3600>. Without Turso settings the data is kept in `saved/shop.db`.
 
-`npm test` checks ordering, stock, accounts and the admin, and needs no network.
+`npm test` checks ordering, stock, accounts and the admin, then throws bad and hostile values at every input. It needs no network.
+
+People sign up and sign in with their mobile number and a password. The shop does not send a code to check the number is theirs; if someone else has used it, the mill sets a new password for its real owner.
+
+Limits worth knowing: an account can have 5 orders in progress, a new password cannot be only numbers or a common word, and repeated sign-in or sign-up attempts are slowed down.
 
 ## Before you open the shop
 
@@ -29,7 +33,7 @@ Open <http://127.0.0.1:3600>. Without Turso settings the data is kept in `saved/
 
 1. Create a free account at [turso.tech](https://turso.tech) and a database near India.
 2. Copy the database URL (`libsql://…`) and create a token for it.
-3. On [Render](https://render.com), choose **New**, **Blueprint**, pick this repository, and enter the Turso URL and token, and an admin email and password.
+3. On [Render](https://render.com), choose **New**, **Blueprint**, pick this repository, and enter the Turso URL and token, and the admin phone number and password.
 
 Turso's free plan (December 2026): 5 GB, 500 million rows read and 10 million written a month, no card. Render's free server sleeps after 15 minutes without visitors and takes about a minute to wake; the data is safe in Turso.
 
@@ -52,6 +56,6 @@ A personal developer account created after 13 November 2023 must first run a [cl
 | Customers | Sign up, cart, checkout, order history, cancel before the mill confirms |
 | Delivery | Free within 2 km of the mill (checked against the phone's location, required for delivery), 7–8 PM; after 5 PM or on Sunday it goes the next working day |
 | Payment | Cash on delivery or at pickup. No online payment |
-| Admin | Orders (confirm, send out, complete, cancel) and products (add, edit, hide, delete) |
+| Admin | Orders (confirm, send out, complete, cancel) products (add, edit, hide, delete) and customers (set a new password) |
 
-There is no password reset and no order notification yet: check the dashboard for new orders.
+A customer who forgets their password calls the mill, and the admin sets a new one on the **Customers** page. Customers can change their own on the **Account** page. There is no order notification yet: check the dashboard for new orders.
