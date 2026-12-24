@@ -127,9 +127,11 @@ async function run(name, env) {
 
     const order = {
       method: "delivery", name: "Test Buyer", phone: "9876543210", address: "New Market, Patratu",
-      within2km: true, items: [{ id: oil.id, qty: 2, price: 1 }],
+      location: { lat: 23.6358, lng: 85.2785, accuracy: 30 }, items: [{ id: oil.id, qty: 2, price: 1 }],
     };
-    await customer("POST", "/api/orders", { ...order, within2km: false }, 400);
+    await customer("POST", "/api/orders", { ...order, location: undefined }, 400);
+    await customer("POST", "/api/orders", { ...order, location: { lat: 23.6648, lng: 85.2778, accuracy: 30 } }, 400); // 3.3 km north
+    await customer("POST", "/api/orders", { ...order, location: { ...order.location, accuracy: 5000 } }, 400);
     await customer("POST", "/api/orders", { ...order, items: [{ id: oil.id, qty: -1 }] }, 400);
     await customer("POST", "/api/orders", { ...order, items: [] }, 400);
     // One item too many: nothing at all is taken from stock.

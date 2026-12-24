@@ -6,6 +6,7 @@
   const TEXT = [
     [
       ["What we keep", "Your name, email, phone number, delivery address and orders. Your password is stored only as a scrambled hash."],
+      ["Location", "When you press Use my location, it is used to check you are within 2 km of the mill for home delivery, and is sent to OpenStreetMap to find your area and PIN code. We do not save the location itself with your order or account."],
       ["Reviews", "If you review a product, everyone can see your first name, rating and words. They are removed if you delete your account."],
       ["Why", "To take your order, deliver it and let you sign in. We do not sell this information or use it for advertising."],
       ["Where", "On the services that host this shop and its database. Product photos may load from other websites, which see your network address. The map on the Contact page comes from Google, which may set its own cookies."],
@@ -14,6 +15,7 @@
     ],
     [
       ["हम क्या रखते हैं", "आपका नाम, ईमेल, फ़ोन नंबर, डिलीवरी का पता और ऑर्डर। पासवर्ड केवल गुप्त रूप (hash) में रखा जाता है।"],
+      ["लोकेशन", "जब आप लोकेशन का बटन दबाते हैं, तो उससे जाँचा जाता है कि होम डिलीवरी के लिए आप मिल से 2 किमी के भीतर हैं, और आपका इलाक़ा व पिन कोड खोजने के लिए वह OpenStreetMap को भेजी जाती है। हम लोकेशन को आपके ऑर्डर या अकाउंट के साथ सहेजते नहीं।"],
       ["राय", "आप किसी उत्पाद पर राय दें तो आपका पहला नाम, रेटिंग और शब्द सबको दिखते हैं। अकाउंट हटाने पर ये भी हट जाते हैं।"],
       ["क्यों", "आपका ऑर्डर लेने, पहुँचाने और साइन इन के लिए। हम यह जानकारी न बेचते हैं, न विज्ञापन में इस्तेमाल करते हैं।"],
       ["कहाँ", "इस दुकान और उसके डेटाबेस को चलाने वाली सेवाओं पर। कुछ उत्पाद फ़ोटो दूसरी वेबसाइटों से आती हैं, जिन्हें आपका नेटवर्क पता दिखता है। संपर्क पेज का नक्शा Google से आता है, जो अपनी कुकी रख सकता है।"],

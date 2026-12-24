@@ -1,5 +1,5 @@
 // The products, the signed-in customer and the cart.
-import { api } from "./api.js";
+import { api, onSignedOut } from "./api.js";
 import { navigate } from "./router.svelte.js";
 
 export const LOGO =
@@ -10,6 +10,8 @@ export const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 export const catalog = $state({ products: [], loaded: false, error: "" });
 export const session = $state({ user: null, ready: false });
+// An expired session shows as signed out, with a way to sign in again.
+onSignedOut(() => (session.user = null));
 
 export async function loadProducts() {
   try {

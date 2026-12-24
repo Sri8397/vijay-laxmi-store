@@ -1,4 +1,5 @@
 <script>
+  import { showAddress } from "../lib/address.js";
   import { t, lang, local } from "../lib/i18n.svelte.js";
   import { rupees } from "../lib/shop.svelte.js";
   let { order, contact = false, actions } = $props();
@@ -29,7 +30,7 @@
       {#if order.deliveryDate} · {t("deliveryOn")} {day(order.deliveryDate)}, 7–8 PM{/if}
     </p>
     {#if contact}
-      <p><b>{order.name}</b> · <a href="tel:{order.phone}">{order.phone}</a>{#if order.address} · {order.address}{/if}</p>
+      <p><b>{order.name}</b> · <a href="tel:{order.phone}">{order.phone}</a>{#if order.address} · {showAddress(order.address)}{/if}</p>
       {#if order.notes}<p class="note">{order.notes}</p>{/if}
     {/if}
   </div>

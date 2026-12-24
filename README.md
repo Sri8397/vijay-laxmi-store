@@ -41,7 +41,7 @@ The app is this site, installed: there is no second codebase. Changes to the sit
 2. Open [PWABuilder](https://www.pwabuilder.com), enter the address, choose **Package for stores**, then **Android**. Pick a package ID such as `in.vijaylaxmi.shop` and download the package. Keep the signing key and its passwords safe: updates need them.
 3. In Play Console, create the app and upload the `.aab` file.
 4. In Play Console under **App integrity**, copy the SHA-256 of the app signing key. Set `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` on the host (add the upload key's SHA-256 too, separated by a comma, to test the downloaded APK). Without this the app shows a browser bar.
-5. Store listing: privacy policy `https://your-site/privacy`, and the same page for account deletion. Play also asks for screenshots, a 512 px icon (`web/static/icon-512.png`), a 1024 × 500 banner and the data safety form.
+5. Store listing: privacy policy `https://your-site/privacy`, and the same page for account deletion. Play also asks for screenshots, a 512 px icon (`web/static/icon-512.png`), a 1024 × 500 banner and the data safety form (declare location: used to check the delivery range and shared with OpenStreetMap to look up the area; not stored).
 
 A personal developer account created after 13 November 2023 must first run a [closed test with 12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465) before going live.
 
@@ -50,7 +50,7 @@ A personal developer account created after 13 November 2023 must first run a [cl
 | | |
 | --- | --- |
 | Customers | Sign up, cart, checkout, order history, cancel before the mill confirms |
-| Delivery | Free within 2 km (the customer confirms this), 7–8 PM; after 5 PM or on Sunday it goes the next working day |
+| Delivery | Free within 2 km of the mill (checked against the phone's location, required for delivery), 7–8 PM; after 5 PM or on Sunday it goes the next working day |
 | Payment | Cash on delivery or at pickup. No online payment |
 | Admin | Orders (confirm, send out, complete, cancel) and products (add, edit, hide, delete) |
 

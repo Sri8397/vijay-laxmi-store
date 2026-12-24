@@ -4,6 +4,7 @@
   import { api } from "../lib/api.js";
   import { t } from "../lib/i18n.svelte.js";
   import { loadProducts, rupees } from "../lib/shop.svelte.js";
+  import { route, navigate } from "../lib/router.svelte.js";
 
   const FIELDS = [
     ["name", "Name"], ["name_hi", "Name (Hindi)"], ["price", "Price (₹)", "number"], ["weight", "Weight"],
@@ -17,6 +18,9 @@
   let orders = $state([]);
   let editing = $state(null);
   let error = $state("");
+  // A scanned receipt opens /admin?order=1001: that order alone.
+  const scanned = $derived(Number(new URLSearchParams(route.search).get("order")) || 0);
+  const listed = $derived(scanned ? orders.filter((o) => o.number === scanned) : orders);
 
   async function load() {
     try {
@@ -79,8 +83,11 @@
   {#if error}<p class="form-error" role="alert">{error}</p>{/if}
 
   {#if tab === "orders"}
-    {#if !orders.length}<p class="state">No orders yet.</p>{/if}
-    {#each orders as order (order.id)}
+    {#if scanned}
+      <p class="card row"><span>Scanned receipt: order #{scanned}</span><button type="button" class="text-btn" onclick={() => navigate("/admin")}>Show all orders</button></p>
+    {/if}
+    {#if !listed.length}<p class="state">{scanned ? `No order #${scanned}.` : "No orders yet."}</p>{/if}
+    {#each listed as order (order.id)}
       {#snippet actions()}
         <button type="button" class="btn btn-go btn-sm" onclick={() => setStatus(order, next(order))}>{MOVE[next(order)]}</button>
         <button type="button" class="btn btn-line btn-sm" onclick={() => setStatus(order, "cancelled")}>Cancel order</button>
