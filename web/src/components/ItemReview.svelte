@@ -57,7 +57,7 @@
           {#each [5, 4, 3, 2, 1] as n}<option value={n}>{stars(n)}</option>{/each}
         </select>
       </label>
-      <label class="field"><span>{t("yourReview")}</span><textarea bind:value={form.text} maxlength="500"></textarea></label>
+      <label class="field"><span>{t("yourReview")}</span><textarea bind:value={form.text} maxlength="500"></textarea><small class="count">{form.text.length} / 500</small></label>
       <button class="btn btn-go" disabled={busy}>{t("postReview")}</button>
     </form>
   {/if}

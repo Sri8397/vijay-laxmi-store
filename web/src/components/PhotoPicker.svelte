@@ -79,8 +79,4 @@
   <input bind:this={gallery} type="file" accept="image/*" hidden onchange={picked} />
   <input bind:this={camera} type="file" accept="image/*" capture="environment" hidden onchange={picked} />
   {#if error}<p class="form-error" role="alert">{error}</p>{/if}
-  <details>
-    <summary>Use a web link</summary>
-    <label class="field"><span>Photo address</span><input bind:value={image} oninput={() => (photo = "")} maxlength="600" placeholder="https://…" /></label>
-  </details>
 </div>

@@ -8,7 +8,7 @@ export const PHONE = "+91 80840 22071";
 export const TEL = "tel:+918084022071";
 export const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
-export const catalog = $state({ products: [], loaded: false, error: "" });
+export const catalog = $state({ products: [], categories: [], loaded: false, error: "" });
 export const session = $state({ user: null, ready: false });
 // An expired session shows as signed out, with a way to sign in again.
 onSignedOut(() => (session.user = null));
@@ -16,9 +16,13 @@ onSignedOut(() => (session.user = null));
 /** The mill's login. It manages orders and products, and cannot order. */
 export const isAdmin = () => session.user?.role === "admin";
 
+export async function loadCategories() {
+  catalog.categories = await api("/categories");
+}
+
 export async function loadProducts() {
   try {
-    catalog.products = await api("/products");
+    [catalog.products] = await Promise.all([api("/products"), loadCategories()]);
     catalog.error = "";
     catalog.loaded = true;
   } catch (e) {
@@ -35,7 +39,27 @@ export async function loadSession() {
   session.ready = true;
 }
 
+/** The number last signed out here, so only the password has to be typed again. */
+export function lastPhone() {
+  try {
+    const saved = localStorage.getItem("phone") ?? "";
+    return /^\d{10}$/.test(saved) ? saved : "";
+  } catch {
+    return "";
+  }
+}
+
+export function keepPhone(phone) {
+  try {
+    if (phone) localStorage.setItem("phone", phone);
+    else localStorage.removeItem("phone");
+  } catch {
+    // Without storage, the number is just typed again.
+  }
+}
+
 export async function signOut() {
+  keepPhone(session.user?.phone);
   await api("/auth/logout", { method: "POST" }).catch(() => {});
   navigate("/", { replace: true });
   session.user = null;

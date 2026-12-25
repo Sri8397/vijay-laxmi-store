@@ -162,6 +162,13 @@ async function run(name, env) {
     await customer("POST", `/api/orders/${second.id}/cancel`);
     assert.equal(await stock(), 50);
 
+    // A product in an order stays, even once the order is cancelled; it can only be hidden.
+    const ordered = order.items[0].id;
+    const counted = (await admin("GET", "/api/admin/products")).find((p) => p.id === ordered).ordered;
+    assert.equal(counted, 2);
+    await admin("DELETE", `/api/admin/products/${ordered}`, null, 409);
+    assert.ok((await guest("GET", "/api/products")).some((p) => p.id === ordered));
+
     const added = await admin("POST", "/api/admin/products", {
       category: "spice", name: "Haldi <b>", price: "60", weight: "100 g", stock: "5", active: true,
     });
@@ -179,6 +186,24 @@ async function run(name, env) {
     assert.deepEqual(await stored(), {});
     await admin("PUT", `/api/admin/products/${added.id}`, { ...added, active: false });
     assert.ok(!(await guest("GET", "/api/products")).some((p) => p.id === added.id));
+    // Categories: a new shop has three; the admin adds, renames, and deletes the empty ones.
+    const ids = async () => (await guest("GET", "/api/categories")).map((c) => c.id);
+    assert.deepEqual(await ids(), ["oil", "flour", "spice"]);
+    await customer("POST", "/api/admin/categories", { name: "Mine" }, 403);
+    const dry = await admin("POST", "/api/admin/categories", { name: "Dry Fruits", name_hi: "मेवे" });
+    assert.deepEqual(dry, { id: "dry-fruits", name: "Dry Fruits", name_hi: "मेवे" });
+    await admin("POST", "/api/admin/categories", { name: "dry fruits" }, 400);
+    assert.equal((await admin("POST", "/api/admin/categories", { name: "All" })).id, "all-2", "\"all\" means every product");
+    assert.equal((await admin("POST", "/api/admin/categories", { name: "शहद" })).id, "category");
+    await admin("PUT", `/api/admin/products/${added.id}`, { ...added, category: dry.id });
+    await admin("DELETE", `/api/admin/categories/${dry.id}`, null, 409);
+    await admin("PUT", `/api/admin/categories/${dry.id}`, { name: "Nuts", name_hi: "" });
+    assert.equal((await guest("GET", "/api/categories")).find((c) => c.id === dry.id).name, "Nuts");
+    await admin("PUT", `/api/admin/products/${added.id}`, added);
+    for (const id of [dry.id, "all-2", "category"]) await admin("DELETE", `/api/admin/categories/${id}`);
+    await admin("DELETE", `/api/admin/categories/${dry.id}`, null, 404);
+    await admin("DELETE", "/api/admin/categories/flour", null, 409); // the sample flours are in it
+    assert.deepEqual(await ids(), ["oil", "flour", "spice"]);
     // Photos from the admin's phone: JPEG only, and gone once nothing shows them.
     const jpeg = (size) => `data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(size), Buffer.from([0xff, 0xd9])]).toString("base64")}`;
     const product = `/api/admin/products/${added.id}`;

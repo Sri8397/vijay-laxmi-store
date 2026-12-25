@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -28,13 +29,15 @@ sealed interface Screen {
     data object DeleteAccount : Screen
     data object AdminOrders : Screen
     data object AdminProducts : Screen
+    data object AdminCategories : Screen
     data object AdminCustomers : Screen
     data class AdminOrder(val number: Int) : Screen
     data class AdminProduct(val id: String) : Screen
     data class AdminPassword(val id: String) : Screen
     data class Detail(val id: String) : Screen
     data class OrderDetail(val number: Int, val placed: Boolean = false) : Screen
-    data class Auth(val joining: Boolean = false, val next: Screen? = null) : Screen
+    /** A null phone fills in the one last signed out. */
+    data class Auth(val joining: Boolean = false, val next: Screen? = null, val phone: String? = null) : Screen
 }
 
 /** The wording, product facts and delivery area copied from the website. */
@@ -56,18 +59,36 @@ class Content(json: JSONObject) {
     fun info(id: String): JSONObject? = facts.optJSONObject(id.replace(Regex("-\\d+(ml|l|kg|g)$"), ""))
 }
 
+/** What a shop that does not list its categories sells, and what shows until it has answered. */
+private val FIRST_CATEGORIES = listOf(Category("oil", "Oils", "तेल"), Category("flour", "Flours", "आटा"), Category("spice", "Spices", "मसाले"))
+
 class Store(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("shop", 0)
     val content = Content(JSONObject(app.assets.open("shop.json").bufferedReader().use { it.readText() }))
+
+    /** The sign-in in use. */
+    private var cookie: String?
+        get() = prefs.getString("cookie", null)
+        set(value) = prefs.edit { if (value == null) remove("cookie") else putString("cookie", value) }
 
     val api = Api(
         BuildConfig.SHOP_URL,
         object : SessionStore {
             override var cookie: String?
-                get() = prefs.getString("cookie", null)
-                set(value) = prefs.edit { if (value == null) remove("cookie") else putString("cookie", value) }
+                get() = this@Store.cookie
+                set(value) {
+                    this@Store.cookie = value
+                }
         },
     )
+
+    /** The accounts kept on this phone, the one in use included. */
+    var accounts by mutableStateOf(readAccounts(prefs.getString("accounts", "[]").orEmpty()))
+        private set
+    var switching by mutableStateOf(false)
+        private set
+    var switchError by mutableStateOf("")
+        private set
 
     var hindi by mutableStateOf(prefs.getBoolean("hindi", Locale.getDefault().language == "hi"))
         private set
@@ -77,6 +98,8 @@ class Store(app: Application) : AndroidViewModel(app) {
         private set
 
     var products by mutableStateOf(emptyList<Product>())
+        private set
+    var categories by mutableStateOf(FIRST_CATEGORIES)
         private set
     var loaded by mutableStateOf(false)
         private set
@@ -125,9 +148,13 @@ class Store(app: Application) : AndroidViewModel(app) {
     /** Runs a call off the main thread. */
     suspend fun <T> io(call: Api.() -> T): T = withContext(Dispatchers.IO) { api.call() }
 
+    /** The products and the categories they are in. */
     fun loadProducts() = viewModelScope.launch {
+        // Without the list, the categories already known will do.
+        val latest = async { runCatching { io { categories() } }.getOrNull() }
         try {
             products = io { products() }
+            latest.await()?.takeIf { it.isNotEmpty() }?.let { categories = it }
             loadError = ""
             loaded = true
         } catch (e: ApiError) {
@@ -136,11 +163,92 @@ class Store(app: Application) : AndroidViewModel(app) {
     }
 
     private fun loadSession() = viewModelScope.launch {
+        val asked = cookie
         // Offline at start keeps the cookie; the next call that works settles it.
-        runCatching { io { me() } }.onSuccess { user = it }
+        runCatching { io { me() } }.onSuccess {
+            if (cookie != asked) return@onSuccess // signed in or switched meanwhile
+            user = it
+            it?.let(::remember)
+        }
     }
 
+    private fun keepAccounts(list: List<Account>) {
+        accounts = list
+        prefs.edit { putString("accounts", accountsText(list)) }
+    }
+
+    private fun remember(who: User, kept: String? = null) =
+        keepAccounts(withAccount(accounts, Account(who.id, who.name, who.phone, who.isAdmin, kept.orEmpty())))
+
+    private suspend fun end(kept: String?) {
+        if (!kept.isNullOrEmpty()) runCatching { io { endSession(kept) } }
+    }
+
+    /** Keeps the person being switched away from; the admin is signed out instead. */
+    private suspend fun leave(who: User, held: String?) {
+        remember(who, held)
+        if (who.isAdmin) end(held)
+    }
+
+    /** Signs in or creates an account, keeping whoever was signed in before. */
+    suspend fun signIn(call: Api.() -> User) {
+        val before = user
+        val held = cookie
+        val next = io(call)
+        val was = accounts
+        if (before != null && before.id != next.id) leave(before, held)
+        remember(next)
+        user = next
+        switchError = ""
+        was.filter { old -> accounts.none { it.id == old.id } }.forEach { end(it.cookie) }
+    }
+
+    /** Changes account, asking for the password where the sign-in was not kept or has ended. */
+    fun switchTo(to: Account) = viewModelScope.launch {
+        if (switching) return@launch
+        switching = true
+        switchError = ""
+        val before = user
+        val held = cookie
+        try {
+            val found = if (to.cookie.isEmpty()) null else {
+                cookie = to.cookie
+                io { me() }
+            }
+            if (found == null) {
+                cookie = held
+                keepAccounts(accounts.map { if (it.id == to.id) it.copy(cookie = "") else it })
+                open(Screen.Auth(phone = to.phone))
+            } else {
+                if (before != null && before.id != found.id) leave(before, held)
+                remember(found)
+                user = found
+                tab(Screen.Account)
+            }
+        } catch (e: ApiError) {
+            cookie = held
+            switchError = e.message.orEmpty()
+        }
+        switching = false
+    }
+
+    fun removeAccount(account: Account) = viewModelScope.launch {
+        forgetAccount(account.id)
+        end(account.cookie)
+    }
+
+    fun forgetAccount(id: String) = keepAccounts(accounts.filter { it.id != id })
+
+    /** The number last signed out here, so only the password has to be typed again. */
+    val lastPhone get() = prefs.getString("phone", "").orEmpty()
+
+    fun forgetPhone() = prefs.edit { remove("phone") }
+
     fun signOut() = viewModelScope.launch {
+        user?.let {
+            prefs.edit { putString("phone", it.phone) }
+            forgetAccount(it.id)
+        }
         runCatching { io { logout() } }
         tab(Screen.Shop)
         user = null

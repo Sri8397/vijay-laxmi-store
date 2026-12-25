@@ -15,7 +15,7 @@
     <img {src} {alt} loading="lazy" referrerpolicy="no-referrer" onerror={() => (failed = src)} />
   {:else}
     <svg viewBox="0 0 60 100" role="img" aria-label={alt}>
-      <path d={ART[category]} fill="#ffc813" stroke="#3a1410" stroke-width="3" />
+      <path d={ART[category] ?? ART.oil} fill="#ffc813" stroke="#3a1410" stroke-width="3" />
     </svg>
   {/if}
 </div>

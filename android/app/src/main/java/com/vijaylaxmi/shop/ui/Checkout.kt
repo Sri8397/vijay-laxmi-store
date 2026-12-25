@@ -41,6 +41,7 @@ import com.vijaylaxmi.shop.currentPosition
 import com.vijaylaxmi.shop.lookUpArea
 import com.vijaylaxmi.shop.rupees
 import com.vijaylaxmi.shop.showAddress
+import com.vijaylaxmi.shop.validName
 import com.vijaylaxmi.shop.validPhone
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -203,7 +204,7 @@ fun CheckoutScreen() {
 
     fun next() {
         error = when {
-            step == 1 && name.trim().length < 2 -> store.t("nameRule")
+            step == 1 && !validName(name) -> store.t("nameRule")
             step == 1 && !validPhone(phone) -> store.t("phoneRule")
             step == 1 && delivery && !address.complete ->
                 "${store.t("address")}: ${store.t("house")}, ${store.t("area")}, ${store.t("pincode")}"
@@ -254,8 +255,8 @@ fun CheckoutScreen() {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(t("method"), fontWeight = FontWeight.SemiBold)
                     for (m in listOf("delivery", "pickup")) Choice(t(m), t("${m}Text"), method == m) { method = m }
-                    Field(t("name"), name, { name = it }, 60)
-                    Field(t("phone"), phone, { phone = it }, 20, KeyboardType.Phone)
+                    Field(t("name"), name, { name = it }, 80)
+                    Field(t("phone"), phone, { phone = phoneChars(it) }, 20, KeyboardType.Phone)
                     if (delivery) {
                         AddressFields(address, { address = it }, { position = it }) {
                             val km = String.format(Locale.US, "%.1f", metres / 1000)

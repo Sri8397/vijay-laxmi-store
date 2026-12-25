@@ -113,3 +113,73 @@ export function factsFor(product, hindi) {
   };
   return facts.rows.length || facts.points.length || facts.uses || facts.note ? facts : null;
 }
+
+/** The standard text for one oil, box by box, as the admin's form holds it. */
+export function standardBoxes(id) {
+  const standard = id ? infoFor(id) : null;
+  if (!standard) return {};
+  const boxes = {};
+  for (const [end, i] of [["", 0], ["_hi", 1]]) {
+    boxes[`rows${end}`] = standard.rows.map(([label, value]) => `${label[i]}: ${value}`).join("\n");
+    boxes[`basis${end}`] = standard.basis[i];
+    boxes[`points${end}`] = standard.points.map((point) => point[i]).join("\n");
+    boxes[`uses${end}`] = standard.uses[i];
+    boxes[`note${end}`] = standard.note[i];
+  }
+  return boxes;
+}
+
+const nutritionLines = (text) =>
+  (text ?? "")
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => {
+      const at = line.indexOf(":");
+      return at < 0 ? { name: line.trim(), amount: "" } : { name: line.slice(0, at).trim(), amount: line.slice(at + 1).trim() };
+    });
+
+/** The two lists as one, line by line: a name in each language and a single amount. */
+export function joinNutrition(english, hindi) {
+  const en = nutritionLines(english);
+  const hi = nutritionLines(hindi);
+  return Array.from({ length: Math.max(en.length, hi.length) }, (_, i) => ({
+    name: en[i]?.name ?? "",
+    hindi: hi[i]?.name ?? "",
+    amount: en[i]?.amount || hi[i]?.amount || "",
+  }));
+}
+
+/** Back to the two lists.  A language with no names at all gets none; one missing name borrows the other. */
+export function splitNutrition(rows) {
+  const used = rows.filter((row) => row.name.trim() || row.hindi.trim() || row.amount.trim());
+  const list = (own, other) =>
+    used.some((row) => row[own].trim())
+      ? used.map((row) => `${row[own].trim() || row[other].trim()}: ${row.amount.trim()}`).join("\n")
+      : "";
+  return [list("name", "hindi"), list("hindi", "name")];
+}
+
+/** What the form opens with: the admin's own text, and the standard text in the rest. */
+export function filledBoxes(own, standard) {
+  const boxes = { ...own };
+  for (const [key, text] of Object.entries(standard)) {
+    // Where only the English is the admin's own, the Hindi page shows that, so leave the box empty.
+    // The two nutrition lists share their amounts, so neither is filled beside the admin's own.
+    if (!own[key] && !(key.endsWith("_hi") && own[key.slice(0, -3)]) && !(key === "rows" && own.rows_hi)) boxes[key] = text;
+  }
+  return boxes;
+}
+
+/** What to save: standard text left as it was is not the admin's own, so it is left out. */
+export function typedBoxes(boxes, standard) {
+  const typed = {};
+  for (const [key, value] of Object.entries(boxes)) {
+    if (value?.trim() && value.trim() !== standard[key]) typed[key] = value;
+  }
+  // The two nutrition lists go together, as they share amounts.  Figures of the
+  // admin's own also keep their "per", which would otherwise read "Per 100 g".
+  if (typed.rows || typed.rows_hi) {
+    for (const key of ["rows", "rows_hi", "basis", "basis_hi"]) if (boxes[key]?.trim()) typed[key] = boxes[key];
+  }
+  return typed;
+}

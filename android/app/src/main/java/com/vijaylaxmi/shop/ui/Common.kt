@@ -62,6 +62,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.net.toUri
 import com.vijaylaxmi.shop.BuildConfig
 import com.vijaylaxmi.shop.Store
@@ -182,6 +191,9 @@ fun LineButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
 fun LinkButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
     TextButton(onClick, modifier) { Text(text, fontWeight = FontWeight.SemiBold) }
 
+/** What a phone number can be typed with; letters and other signs do not go in. */
+fun phoneChars(typed: String) = typed.filter { it.isDigit() || it in "+- " }
+
 @Composable
 fun Field(
     label: String,
@@ -193,20 +205,43 @@ fun Field(
     hint: String = "",
     enabled: Boolean = true,
     error: String = "",
-) = OutlinedTextField(
-    value = value,
-    onValueChange = { onChange(it.take(max)) },
-    modifier = Modifier.fillMaxWidth(),
-    enabled = enabled,
-    label = { Text(label) },
-    supportingText = (error.ifEmpty { hint }).takeIf { it.isNotEmpty() }?.let { { Text(it) } },
-    isError = error.isNotEmpty(),
-    singleLine = lines == 1,
-    minLines = lines,
-    shape = Rounded,
-    visualTransformation = if (type == KeyboardType.Password) PasswordVisualTransformation() else VisualTransformation.None,
-    keyboardOptions = KeyboardOptions(keyboardType = type),
-)
+) {
+    val secret = type == KeyboardType.Password
+    var shown by rememberSaveable { mutableStateOf(false) }
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(it.take(max)) },
+        modifier = Modifier.fillMaxWidth(),
+        enabled = enabled,
+        label = { Text(label) },
+        // A box of several lines also counts, so its limit is not a surprise.
+        supportingText = error.ifEmpty { hint }.ifEmpty { if (lines > 1) "${value.length} / $max" else "" }
+            .takeIf { it.isNotEmpty() }?.let { { Text(it) } },
+        isError = error.isNotEmpty(),
+        singleLine = lines == 1,
+        minLines = lines,
+        shape = Rounded,
+        visualTransformation = if (secret && !shown) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = type),
+        trailingIcon = if (!secret) null else { ->
+            IconButton({ shown = !shown }) { Icon(if (shown) EyeOff else Eye, t(if (shown) "hidePassword" else "showPassword")) }
+        },
+    )
+}
+
+private const val EYE = "M2,12C2,12 5.5,5.5 12,5.5S22,12 22,12S18.5,18.5 12,18.5S2,12 2,12ZM15,12A3,3 0 1,1 9,12A3,3 0 1,1 15,12Z"
+
+/** Drawn here, as the small icon set the app carries has no eye. */
+private fun lineIcon(name: String, d: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
+    pathData = PathParser().parsePathString(d).toNodes(),
+    stroke = SolidColor(Color.Black),
+    strokeLineWidth = 1.8f,
+    strokeLineCap = StrokeCap.Round,
+    strokeLineJoin = StrokeJoin.Round,
+).build()
+
+private val Eye = lineIcon("eye", EYE)
+private val EyeOff = lineIcon("eye-off", "$EYE M4,4L20,20")
 
 @Composable
 fun Stepper(qty: Int, max: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) = Surface(
@@ -312,5 +347,5 @@ fun ProductPicture(url: String, category: String, name: String, modifier: Modifi
 fun Avatar(name: String, size: Dp = 64.dp) = Box(Modifier.size(size).clip(RoundedCornerShape(50)).background(Mustard), Alignment.Center) {
     // The whole first character, so Hindi letters are not split.
     val first = name.trim().takeIf { it.isNotEmpty() }?.let { String(Character.toChars(it.codePointAt(0))) }.orEmpty()
-    Text(first.uppercase(), color = Color(0xFF221B16), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+    Text(first.uppercase(), color = Color(0xFF221B16), fontSize = (size.value * 0.4f).sp, fontWeight = FontWeight.Bold)
 }

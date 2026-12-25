@@ -16,7 +16,11 @@ data class Product(
     val active: Boolean = true, // only the admin ever sees a hidden one
     /** The admin's own nutrition and "good to know" text, box by box. */
     val info: Map<String, String> = emptyMap(),
+    /** How many orders it is in, told to the admin only; an ordered product cannot be deleted. */
+    val ordered: Int = 0,
 )
+
+data class Category(val id: String, val name: String, val nameHi: String)
 
 data class User(val id: String, val name: String, val phone: String, val address: String, val role: String) {
     val isAdmin get() = role == "admin"
@@ -68,7 +72,10 @@ fun product(o: JSONObject) = Product(
     o.getString("id"), o.text("category"), o.text("name"), o.text("name_hi"), o.text("weight"),
     o.optInt("price"), o.optInt("stock"), o.text("image"), o.text("description"), o.text("description_hi"), o.optBoolean("active", true),
     o.optJSONObject("info")?.let { info -> info.keys().asSequence().associateWith { info.getString(it) } }.orEmpty(),
+    o.optInt("ordered"),
 )
+
+fun category(o: JSONObject) = Category(o.getString("id"), o.text("name"), o.text("name_hi"))
 
 fun user(o: JSONObject) = User(o.getString("id"), o.text("name"), o.text("phone"), o.text("address"), o.text("role"))
 

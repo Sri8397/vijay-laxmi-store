@@ -4,9 +4,9 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
-const { openDb, insertProduct, updateProduct, listProducts } = require("./lib/db");
+const { openDb, insertProduct, updateProduct, listProducts, listCategories, orderCounts } = require("./lib/db");
 const { createAuth, publicUser, phoneOf } = require("./lib/auth");
-const { cleanProduct, InvalidInput } = require("./lib/catalog");
+const { cleanProduct, cleanCategory, categoryId, MAX_CATEGORIES, InvalidInput } = require("./lib/catalog");
 const { placeOrder, setStatus, listOrders } = require("./lib/orders");
 const { cleanPhoto, savePhoto, readPhoto, dropPhoto } = require("./lib/photos");
 const { productReviews, saveReview, removeReview } = require("./lib/reviews");
@@ -190,27 +190,32 @@ on("POST", "/orders/:id/cancel", "user", ({ user, id }) =>
   })
 );
 
-on("GET", "/admin/products", "admin", () => listProducts(db));
+// `ordered` says how many orders a product is in, which decides whether it can be deleted.
+on("GET", "/admin/products", "admin", async () => {
+  const counts = await orderCounts(db);
+  return (await listProducts(db)).map((product) => ({ ...product, ordered: counts.get(product.id) ?? 0 }));
+});
 
 // A product may arrive with a new photo inside it, so it can be much bigger.
 const WITH_PHOTO = 1536 * 1024;
 
 /** The product is checked before its photo is saved, so a refused one leaves nothing behind. */
-function readProduct(body, id) {
+async function readProduct(body, id) {
   const photo = body.photo ? cleanPhoto(body.photo) : null;
-  return { product: cleanProduct(photo ? { ...body, image: "" } : body, id), photo };
+  const categories = (await listCategories(db)).map((c) => c.id);
+  return { product: cleanProduct(photo ? { ...body, image: "" } : body, categories, id), photo };
 }
 const savedOf = (id) => db.get("SELECT image, info FROM products WHERE id = ?", [id]);
 
 on("POST", "/admin/products", "admin", async ({ body }) => {
-  const { product, photo } = readProduct(body);
+  const { product, photo } = await readProduct(body);
   if (photo) product.image = await savePhoto(db, photo);
   await insertProduct(db, product);
   return product;
 }, WITH_PHOTO);
 
 on("PUT", "/admin/products/:id", "admin", async ({ body, id }) => {
-  const { product, photo } = readProduct(body, id);
+  const { product, photo } = await readProduct(body, id);
   const before = found(await savedOf(id));
   // An older app or page does not know about these panels; saving from it must not wipe them.
   if (body.info === undefined && before.info) product.info = JSON.parse(before.info);
@@ -222,9 +227,44 @@ on("PUT", "/admin/products/:id", "admin", async ({ body, id }) => {
 
 on("DELETE", "/admin/products/:id", "admin", async ({ id }) => {
   const before = found(await savedOf(id));
-  await db.run("DELETE FROM products WHERE id = ?", [id]);
+  // In one turn with ordering, so an order cannot arrive between the check and the delete.
+  await db.tx(async (tx) => {
+    const n = (await orderCounts(tx)).get(id);
+    if (n) throw new HttpError(409, `It is in ${n} order${n === 1 ? "" : "s"}, so it cannot be deleted. Hide it instead.`);
+    await tx.run("DELETE FROM products WHERE id = ?", [id]);
+  });
   await db.run("DELETE FROM reviews WHERE product_id = ?", [id]);
   await dropPhoto(db, before.image);
+  return { ok: true };
+});
+
+on("GET", "/categories", "anyone", () => listCategories(db));
+
+on("POST", "/admin/categories", "admin", async ({ body }) => {
+  const all = await listCategories(db);
+  if (all.length >= MAX_CATEGORIES) throw new InvalidInput(`The shop can have ${MAX_CATEGORIES} categories at most.`);
+  const names = cleanCategory(body, all);
+  const category = { id: categoryId(names.name, all.map((c) => c.id)), ...names };
+  await db.run("INSERT INTO categories (id, name, name_hi) VALUES (?, ?, ?)", [category.id, category.name, category.name_hi]);
+  return category;
+});
+
+on("PUT", "/admin/categories/:id", "admin", async ({ body, id }) => {
+  const all = await listCategories(db);
+  found(all.find((c) => c.id === id));
+  const names = cleanCategory(body, all.filter((c) => c.id !== id));
+  await db.run("UPDATE categories SET name = ?, name_hi = ? WHERE id = ?", [names.name, names.name_hi, id]);
+  return { id, ...names };
+});
+
+// Only an empty one goes, so no product is left without a category.
+on("DELETE", "/admin/categories/:id", "admin", async ({ id }) => {
+  const all = await listCategories(db);
+  found(all.find((c) => c.id === id));
+  const { n } = await db.get("SELECT COUNT(*) AS n FROM products WHERE category = ?", [id]);
+  if (Number(n)) throw new HttpError(409, `Move its ${n} product${Number(n) === 1 ? "" : "s"} to another category first.`);
+  if (all.length === 1) throw new HttpError(409, "The shop needs at least one category.");
+  await db.run("DELETE FROM categories WHERE id = ?", [id]);
   return { ok: true };
 });
 

@@ -25,7 +25,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font: 400 1.0625rem/1.55 var(--font); color: var(--ink); background: var(--paper); overflow-wrap: break-word; }
+body { margin: 0; font: 400 1.0625rem/1.55 var(--font); color: var(--ink); background: var(--paper); overflow-wrap: anywhere; }
 h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 700; text-wrap: balance; }
 h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
 h2 { font-size: 1.4rem; }
@@ -56,10 +56,18 @@ input:not([type="checkbox"], [type="radio"]), select, textarea { width: 100%; mi
 textarea { height: auto; min-height: 84px; padding-block: 0.6rem; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
 .field { display: block; font-weight: 600; }
-.field > span { display: block; margin-bottom: 0.3rem; }
+.field > span, .field > label { display: block; margin-bottom: 0.3rem; }
+.pass-box { position: relative; font-weight: 400; }
+.pass-box input { padding-right: 3.2rem; }
+/* Edge draws its own eye; one is enough. */
+.pass-box input::-ms-reveal { display: none; }
+.pass-eye { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: none; border: 0; border-radius: var(--radius); color: var(--muted); cursor: pointer; }
+.pass-eye:hover { color: var(--ink); }
+.pass-eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .field small { display: block; font-weight: 400; color: var(--muted); }
 .form { display: grid; gap: 1rem; }
 .form-error { color: var(--danger); font-weight: 600; }
+.count { display: block; text-align: right; font-weight: 400; opacity: 0.7; }
 .ok { font-weight: 600; }
 .note { font-size: 0.95rem; color: var(--muted); }
 .pill { display: inline-block; padding: 0.05rem 0.55rem; border: 1px solid var(--line); border-radius: 99px; font-size: 0.85rem; white-space: nowrap; }
@@ -131,7 +139,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outli
 
 /* ---------- products ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.chips a, .chips button { padding: 0.3rem 0.9rem; background: none; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; }
+.chips a, .chips button { max-width: 100%; padding: 0.3rem 0.9rem; background: none; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; }
 .chips [aria-current="page"], .chips [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 .products { display: grid; gap: 1.5rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.5rem), 12.5rem), 1fr)); }
 .product { display: flex; flex-direction: column; height: 100%; gap: 0.6rem; }
@@ -162,7 +170,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outli
 .facts caption { text-align: left; margin-bottom: 0.25rem; }
 .facts th { text-align: left; font-weight: 400; }
 .facts th, .facts td { padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
-.facts td { text-align: right; font-weight: 700; white-space: nowrap; }
+.facts td { text-align: right; font-weight: 700; padding-left: 0.75rem; }
 .item-review { width: 100%; }
 .item-review .sum { align-items: center; }
 .item-review .form { margin-block: 0.5rem 0.75rem; }
@@ -209,7 +217,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outli
 .who { display: grid; justify-items: center; gap: 0.25rem; padding-block: 1.75rem 1.25rem; text-align: center; }
 .avatar { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 0.6rem; border-radius: 50%; background: var(--accent); color: #221b16; font-size: 1.9rem; font-weight: 700; }
 .who h2, .who p { max-width: 100%; overflow-wrap: anywhere; }
-.who .actions { flex-direction: column; justify-self: stretch; margin-top: 1rem; }
+.who .actions { flex-direction: column; flex-wrap: nowrap; justify-self: stretch; margin-top: 1rem; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
 .save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .save-row .btn { min-width: 10rem; }
@@ -319,7 +327,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outli
 .editor-body .shot { height: 13rem; }
 .picker { display: grid; gap: 0.6rem; }
 .picker video { width: 100%; border-radius: var(--radius); background: #000; }
-.picker summary { min-height: 40px; padding-block: 0.4rem; color: var(--muted); cursor: pointer; }
 .editor-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
 .editor-fields .wide { grid-column: 1 / -1; }
 .editor-error { padding: 0 1.25rem 0.5rem; }
@@ -360,4 +367,29 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outli
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Categories and nutrition lines, in the admin's product screens. */
+.field > .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.field-head .text-btn { min-height: 0; padding: 0; line-height: inherit; }
+.editor.categories { width: min(100% - 2rem, 36rem); max-height: calc(100dvh - 2rem); }
+.categories header { border-bottom: 1px solid var(--line); }
+.categories .category-row { display: grid; max-height: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6.5rem 5.5rem; align-items: center; gap: 0.5rem; }
+.category-row input, .nutrition-row input { min-width: 0; width: 100%; }
+.nutrition { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.nutrition legend { padding: 0 0 0.35rem; font-weight: 600; }
+.nutrition-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) 2.5rem; align-items: center; gap: 0.5rem; }
+.nutrition > .text-btn { justify-self: start; }
+.category-row .note { text-align: right; }
+.category-ask { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+.who .actions .signout-ask { margin: 0.3rem 0 0; font-weight: 600; }
+.category-row .text-btn:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 40rem) {
+  .categories .category-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .category-row .note { text-align: left; }
+}
+/* On a phone the two names share a line, with the amount under them. */
+@media (max-width: 40rem) {
+  .nutrition-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+  .nutrition-row input:nth-of-type(3) { grid-row: 2; grid-column: 1 / 3; }
 }

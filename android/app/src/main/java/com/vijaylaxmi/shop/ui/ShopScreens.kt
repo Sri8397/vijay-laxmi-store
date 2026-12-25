@@ -54,8 +54,10 @@ fun ShopScreen() {
     val context = LocalContext.current
     var category by rememberSaveable { mutableStateOf("all") }
     // Only categories with something to sell get a filter.
-    val stocked = listOf("oil", "flour", "spice").filter { c -> store.products.any { it.category == c } }
-    val shown = store.products.filter { category == "all" || it.category == category }
+    val stocked = store.categories.filter { c -> store.products.any { it.category == c.id } }
+    // One that has since gone, or emptied, shows everything instead.
+    val picked = if (stocked.any { it.id == category }) category else "all"
+    val shown = store.products.filter { picked == "all" || it.category == picked }
 
     Page {
         item {
@@ -79,8 +81,9 @@ fun ShopScreen() {
         }
         if (stocked.size > 1) item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (c in listOf("all") + stocked) {
-                    FilterChip(selected = category == c, onClick = { category = c }, label = { Text(t(c)) })
+                FilterChip(selected = picked == "all", onClick = { category = "all" }, label = { Text(t("all")) })
+                for (c in stocked) {
+                    FilterChip(selected = picked == c.id, onClick = { category = c.id }, label = { Text(store.local(c.name, c.nameHi)) })
                 }
             }
         }

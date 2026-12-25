@@ -10,7 +10,7 @@
       ["Reviews", "If you review a product, everyone can see your first name, rating and words. They are removed if you delete your account."],
       ["Why", "To take your order, deliver it and let you sign in. We do not sell this information or use it for advertising."],
       ["Where", "On the services that host this shop and its database. Product photos may load from other websites, which see your network address. The map on the Contact page comes from Google, which may set its own cookies."],
-      ["Cookies", "One cookie keeps you signed in. Your cart and language are remembered on your own device."],
+      ["Cookies", "One cookie keeps you signed in. Your cart, your language and, after you sign out, your phone number are remembered on your own device."],
       ["Deleting your account", "Sign in, open Account and choose Delete account. Your account, name, phone and address are removed. The items and totals of past orders are kept for the mill's records, without your details."],
     ],
     [
@@ -19,7 +19,7 @@
       ["राय", "आप किसी उत्पाद पर राय दें तो आपका पहला नाम, रेटिंग और शब्द सबको दिखते हैं। अकाउंट हटाने पर ये भी हट जाते हैं।"],
       ["क्यों", "आपका ऑर्डर लेने, पहुँचाने और साइन इन के लिए। हम यह जानकारी न बेचते हैं, न विज्ञापन में इस्तेमाल करते हैं।"],
       ["कहाँ", "इस दुकान और उसके डेटाबेस को चलाने वाली सेवाओं पर। कुछ उत्पाद फ़ोटो दूसरी वेबसाइटों से आती हैं, जिन्हें आपका नेटवर्क पता दिखता है। संपर्क पेज का नक्शा Google से आता है, जो अपनी कुकी रख सकता है।"],
-      ["कुकी", "एक कुकी आपको साइन इन रखती है। कार्ट और भाषा आपके अपने फ़ोन में याद रहती है।"],
+      ["कुकी", "एक कुकी आपको साइन इन रखती है। कार्ट, भाषा और साइन आउट के बाद आपका फ़ोन नंबर आपके अपने फ़ोन में याद रहता है।"],
       ["अकाउंट हटाना", "साइन इन करें, अकाउंट खोलें और अकाउंट हटाएँ चुनें। आपका अकाउंट, नाम, फ़ोन और पता हट जाता है। पुराने ऑर्डर की वस्तुएँ और रक़म मिल के रिकॉर्ड में आपकी जानकारी के बिना रहती हैं।"],
     ],
   ];

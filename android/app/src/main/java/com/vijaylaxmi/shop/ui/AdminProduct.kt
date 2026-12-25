@@ -7,13 +7,19 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,12 +39,22 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.vijaylaxmi.shop.ApiError
 import com.vijaylaxmi.shop.Product
 import com.vijaylaxmi.shop.dataUrl
+import com.vijaylaxmi.shop.typedBoxes
+import com.vijaylaxmi.shop.validAmount
+import com.vijaylaxmi.shop.validSize
+import com.vijaylaxmi.shop.namedInWords
+import com.vijaylaxmi.shop.standardBoxes
+import com.vijaylaxmi.shop.filledBoxes
+import com.vijaylaxmi.shop.nutritionLines
+import com.vijaylaxmi.shop.joinNutrition
+import com.vijaylaxmi.shop.splitNutrition
 import com.vijaylaxmi.shop.shrink
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -82,12 +98,17 @@ private fun Editor(product: Product) {
     var description by rememberSaveable { mutableStateOf(product.description) }
     var descriptionHi by rememberSaveable { mutableStateOf(product.descriptionHi) }
     var active by rememberSaveable { mutableStateOf(product.active) }
-    var facts by rememberSaveable { mutableStateOf(HashMap(product.info)) }
+    // The boxes start with the standard text for this oil.
+    val standard = remember(product.id) { standardBoxes(store.content.info(product.id)) }
+    var facts by rememberSaveable { mutableStateOf(HashMap(filledBoxes(product.info, standard))) }
     var image by rememberSaveable { mutableStateOf(product.image) }
     var photo by remember { mutableStateOf<android.graphics.Bitmap?>(null) } // new, not yet saved
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
+    // A new product starts in the first category the shop has.
+    val inCategory = if (product.id.isEmpty() && store.categories.none { it.id == category }) store.categories.first().id else category
 
     fun use(uri: Uri) = scope.launch {
         error = ""
@@ -101,14 +122,22 @@ private fun Editor(product: Product) {
         val rupees = price.toIntOrNull()
         val count = stock.toIntOrNull()
         error = when {
-            name.isBlank() -> "Give the product a name."
-            weight.isBlank() -> "Give the size, such as 1 L."
+            !namedInWords(name, nameHi) -> "Name the product in words."
+            !validSize(weight) -> "Give the size as a number above zero, such as 1 L or 500 g."
             rupees == null || rupees !in 1..100000 -> "Price must be 1 to 100000."
             count == null || count !in 0..100000 -> "Stock must be 0 to 100000."
+            listOf("rows", "rows_hi").any { key -> nutritionLines(facts[key].orEmpty()).any { it.first.isEmpty() || it.second.isEmpty() } } ->
+                "Each nutrition line needs a name and an amount."
+            listOf("rows", "rows_hi").any { key -> nutritionLines(facts[key].orEmpty()).any { line -> line.first.none { it.isLetter() } || !validAmount(line.second) } } ->
+                "Name each nutrient in words. An amount cannot be negative."
+            listOf("points", "points_hi").any { key -> facts[key].orEmpty().lines().count { it.isNotBlank() } > 6 } ->
+                "Good to know can have 6 lines at most."
+            facts["source"].orEmpty().isNotBlank() && !facts["source"].orEmpty().trim().startsWith("https://") ->
+                "Source link must start with https://."
             else -> ""
         }
         if (error.isNotEmpty()) return
-        val edited = Product(product.id, category, name, nameHi, weight, rupees!!, count!!, image, description, descriptionHi, active, facts)
+        val edited = Product(product.id, inCategory, name, nameHi, weight, rupees!!, count!!, image, description, descriptionHi, active, typedBoxes(facts, standard))
         busy = true
         scope.launch {
             try {
@@ -129,7 +158,7 @@ private fun Editor(product: Product) {
         if (fresh != null) {
             Image(fresh.asImageBitmap(), "New photo", box.clip(Rounded).background(Color.White), contentScale = ContentScale.Fit)
         } else {
-            ProductPicture(image, category, "Photo of this product", box)
+            ProductPicture(image, inCategory, "Photo of this product", box)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LineButton("Gallery", Modifier.weight(1f)) { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
@@ -142,10 +171,12 @@ private fun Editor(product: Product) {
 
         Field("Name", name, { name = it }, 80)
         Field("Name (Hindi)", nameHi, { nameHi = it }, 80)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((key, label) in listOf("oil" to "Oil", "flour" to "Flour", "spice" to "Spice")) {
-                FilterChip(category == key, { category = key }, { Text(label) })
-            }
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (c in store.categories) FilterChip(inCategory == c.id, { category = c.id }, { Text(c.name) })
+            LinkButton("+ New") { adding = true }
         }
         Field("Size (1 L, 5 kg)", weight, { weight = it }, 30)
         Field("Price (₹)", price, { price = it.filter(Char::isDigit) }, 6, KeyboardType.Number)
@@ -159,24 +190,35 @@ private fun Editor(product: Product) {
 
         Heading("Nutrition and good to know (optional)")
         Note(
-            (if (store.content.info(product.id) != null) "An empty box shows the standard text for this oil. " else "An empty box is not shown. ") +
+            (if (standard.isNotEmpty()) "These start with the standard text for this oil. Change only what differs. " else "An empty box is not shown. ") +
                 "Say what the food contains, not what it cures (FSSAI rule)."
         )
+        NutritionRows(facts["rows"].orEmpty(), facts["rows_hi"].orEmpty()) { english, hindi ->
+            facts = HashMap(facts).apply { put("rows", english); put("rows_hi", hindi) }
+        }
         for ((end, language) in listOf("" to "", "_hi" to " (Hindi)")) {
             @Composable
             fun box(key: String, label: String, max: Int, lines: Int = 1, hint: String = "") =
                 Field(label + language, facts[key + end].orEmpty(), { facts = HashMap(facts).apply { put(key + end, it) } }, max, lines = lines, hint = hint)
-            box("rows", "Nutrition", 600, lines = 3, hint = "One per line, such as Energy: 884 kcal")
             box("basis", "Nutrition is per", 40, hint = "Such as Per 100 g")
             box("points", "Good to know", 600, lines = 2, hint = "One point per line")
             box("uses", "Best for", 200)
             box("note", "Please note", 400, lines = 2, hint = "Allergy or storage")
         }
-        Field("Source link for your figures", facts["source"].orEmpty(), { facts = HashMap(facts).apply { put("source", it) } }, 300, KeyboardType.Uri)
+        // Only figures you typed need a source; the standard ones have their own.
+        if (typedBoxes(facts, standard).let { "rows" in it || "rows_hi" in it }) {
+            Field("Where your figures are from (link, optional)", facts["source"].orEmpty(), { facts = HashMap(facts).apply { put("source", it) } }, 300, KeyboardType.Uri)
+        }
         ErrorText(error)
         GoButton(if (busy) "Saving…" else "Save", Modifier.fillMaxWidth(), enabled = !busy) { save() }
-        if (product.id.isNotEmpty()) LineButton("Delete product", Modifier.fillMaxWidth(), enabled = !busy, danger = true) { deleting = true }
+        if (product.ordered > 0) {
+            Note("In ${product.ordered} order${if (product.ordered == 1) "" else "s"}, so it can't be deleted. Switch off \"Show in the shop\" to hide it.")
+        } else if (product.id.isNotEmpty()) {
+            LineButton("Delete product", Modifier.fillMaxWidth(), enabled = !busy, danger = true) { deleting = true }
+        }
     }
+
+    if (adding) NewCategoryDialog({ adding = false }) { category = it }
 
     if (deleting) AlertDialog(
         onDismissRequest = { deleting = false },
@@ -198,4 +240,39 @@ private fun Editor(product: Product) {
         },
         dismissButton = { TextButton({ deleting = false }) { Text("Keep") } },
     )
+}
+
+/** Nutrition: each line has its name in English and Hindi and one amount for both. */
+@Composable
+private fun NutritionRows(english: String, hindi: String, onChange: (String, String) -> Unit) {
+    val blank = Triple("", "", "")
+    var rows by rememberSaveable { mutableStateOf(ArrayList(joinNutrition(english, hindi).ifEmpty { listOf(blank) })) }
+
+    fun set(next: List<Triple<String, String, String>>) {
+        rows = ArrayList(next.ifEmpty { listOf(blank) })
+        val (en, hi) = splitNutrition(rows)
+        onChange(en, hi)
+    }
+
+    fun change(i: Int, row: Triple<String, String, String>) = set(rows.toMutableList().also { it[i] = row })
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Nutrition", fontWeight = FontWeight.SemiBold)
+        rows.forEachIndexed { i, row ->
+            val (name, nameHi, amount) = row
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.weight(1f)) { Field("Name", name, { change(i, row.copy(first = it.replace(":", ""))) }, 40) }
+                Box(Modifier.weight(1f)) { Field("Hindi", nameHi, { change(i, row.copy(second = it.replace(":", ""))) }, 40) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Field("Amount", amount, { change(i, row.copy(third = it)) }, 30) }
+                TextButton(
+                    { set(rows.filterIndexed { at, _ -> at != i }) },
+                    Modifier.semantics { contentDescription = "Remove line ${i + 1}" },
+                ) { Text("Remove") }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        if (rows.size < 12) LinkButton("+ Add line") { rows = ArrayList(rows + blank) }
+    }
 }

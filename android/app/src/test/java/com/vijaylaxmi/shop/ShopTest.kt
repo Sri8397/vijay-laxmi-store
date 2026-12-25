@@ -12,6 +12,15 @@ import org.junit.Test
 
 class ShopTest {
     @Test
+    fun boxesRefuseWhatTheServerWould() {
+        assertTrue(validName("Asha Devi") && validName("आशा") && !validName("a.") && !validName("12"))
+        assertTrue(namedInWords("Ghee", "घी") && !namedInWords("123", "") && !namedInWords("Ghee", "123"))
+        assertTrue(validSize("0.5 L") && validSize("१ लीटर") && !validSize("-1 L") && !validSize("0 kg") && !validSize("abc"))
+        assertTrue(validAmount("884 kcal") && validAmount("Nil") && !validAmount("-1 g") && !validAmount("??"))
+        assertTrue(!Address("12", "New Market", "", "000000").complete && !Address("!!", "New Market", "", "829119").complete)
+    }
+
+    @Test
     fun rules() {
         assertEquals("₹90", rupees(90))
         assertEquals("₹1,125", rupees(1125))
@@ -24,6 +33,32 @@ class ShopTest {
         assertEquals(Address(area = "Old, address"), Address.parse("Old\naddress"))
         assertEquals("", Address().join())
 
+        assertEquals(listOf("Energy" to "884 kcal", "Salt" to ""), nutritionLines(" Energy: 884 kcal \n\nSalt"))
+        assertEquals("Energy: 884 kcal", nutritionText(listOf("Energy" to "884 kcal", "" to "")))
+
+        // Two lists, one amount a line.
+        val joined = joinNutrition("Energy: 884 kcal\nSalt: 1 g", "ऊर्जा: 884 kcal")
+        assertEquals(listOf(Triple("Energy", "ऊर्जा", "884 kcal"), Triple("Salt", "", "1 g")), joined)
+        assertEquals("Energy: 884 kcal\nSalt: 1 g" to "ऊर्जा: 884 kcal\nSalt: 1 g", splitNutrition(joined))
+        assertEquals("Salt: 1 g" to "", splitNutrition(listOf(Triple("Salt", "", "1 g"), Triple("", "", ""))))
+
+        // The form opens with the standard text, and saves only what was changed.
+        val standard = mapOf("rows" to "Energy: 884 kcal", "rows_hi" to "ऊर्जा: 884 kcal", "basis" to "Per 100 g", "uses" to "Frying", "uses_hi" to "तलना")
+        val filled = filledBoxes(emptyMap(), standard)
+        assertEquals(standard, filled)
+        assertEquals(emptyMap<String, String>(), typedBoxes(filled, standard))
+        assertEquals(mapOf("uses" to "Pickles"), typedBoxes(filled + ("uses" to "Pickles"), standard))
+        // Changing either nutrition list keeps both, as they share amounts.
+        assertEquals(
+            mapOf("rows" to "Energy: 900 kcal", "rows_hi" to "ऊर्जा: 884 kcal", "basis" to "Per 100 g"),
+            typedBoxes(filled + ("rows" to "Energy: 900 kcal"), standard),
+        )
+        assertEquals(
+            mapOf("rows" to "Energy: 884 kcal", "rows_hi" to "ताक़त: 884 kcal", "basis" to "Per 100 g"),
+            typedBoxes(filled + ("rows_hi" to "ताक़त: 884 kcal"), standard),
+        )
+        assertEquals(null, filledBoxes(mapOf("uses" to "Pickles"), standard)["uses_hi"])
+
         assertEquals(listOf(CartLine("a", 3)), setQty(listOf(CartLine("a", 1)), "a", 5, max = 3))
         assertEquals(emptyList<CartLine>(), setQty(listOf(CartLine("a", 1)), "a", 0))
         assertEquals(MAX_LINES, (1..40).fold(emptyList<CartLine>()) { cart, n -> setQty(cart, "p$n", 1) }.size)
@@ -34,6 +69,23 @@ class ShopTest {
     }
 
     /** The app's calls against the real server, started here on an empty database. */
+    @Test
+    fun keepsAccounts() {
+        fun account(id: String, admin: Boolean = false) = Account(id, "Name $id", "987650000$id", admin, "vl_session=$id")
+
+        var list = withAccount(emptyList(), account("1"))
+        list = withAccount(list, account("2", admin = true))
+        assertEquals("", list[1].cookie) // the admin's sign-in is never kept
+        list = withAccount(list, account("3"))
+        list = withAccount(list, account("1").copy(name = "Ravi"))
+        assertEquals(listOf("1", "2", "3"), list.map { it.id }) // in its old place
+        assertEquals("Ravi", list.first().name)
+        assertEquals(listOf("2", "3", "4"), withAccount(list, account("4")).map { it.id })
+
+        assertEquals(list, readAccounts(accountsText(list)))
+        assertEquals(emptyList<Account>(), readAccounts("not a list"))
+    }
+
     @Test
     fun server() {
         var root = File("").absoluteFile
@@ -126,6 +178,18 @@ class ShopTest {
         assertNull(store.cookie)
 
         api.login("9876500001", "groundnut-kolhu-77")
+
+        // Ending another account's sign-in leaves the one in use alone.
+        val other = store.cookie!!
+        api.login("9876500001", "groundnut-kolhu-77")
+        val mine = store.cookie
+        api.endSession(other)
+        assertEquals(mine, store.cookie)
+        assertEquals("Ravi Kumar", api.me()?.name)
+        store.cookie = other
+        assertNull(api.me())
+        store.cookie = mine
+
         val order = api.placeOrder(draft("pickup", null))
         refused(403, "Only the mill admin can do that.") { api.adminOrders() }
         asAdmin(base, order)
@@ -174,6 +238,23 @@ class ShopTest {
         assertTrue(admin.products().none { it.id == made.id })
         admin.deleteProduct(made.id)
         assertTrue(admin.adminProducts().none { it.id == made.id })
+
+        // A category of the admin's own, which goes once nothing is in it.
+        assertEquals(listOf("oil", "flour", "spice"), admin.categories().map { it.id })
+        val dry = admin.addCategory("Dry Fruits", "मेवे")
+        assertEquals(dry, admin.categories().last())
+        admin.saveCategory(dry.id, "Nuts", "")
+        assertEquals("Nuts", admin.categories().last().name)
+        admin.deleteCategory(dry.id)
+        val flours = admin.adminProducts().count { it.category == "flour" }
+        refused(409, "Move its $flours products to another category first.") {
+            admin.deleteCategory("flour")
+        }
+
+        // What has been ordered stays, and can only be hidden.
+        val sold = admin.adminProducts().first { it.id == order.items.first().id }
+        assertEquals(3, sold.ordered)
+        refused(409, "It is in 3 orders, so it cannot be deleted. Hide it instead.") { admin.deleteProduct(sold.id) }
 
         val customer = admin.customers().single()
         assertEquals("9876500001", customer.phone)

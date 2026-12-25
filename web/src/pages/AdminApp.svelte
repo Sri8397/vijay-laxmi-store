@@ -1,10 +1,13 @@
 <script>
+  import PasswordField from "../components/PasswordField.svelte";
+  import { phoneRules } from "../lib/rules.js";
   // The mill's side of the site: its own sign in, under the same header as the shop.
   import Admin from "./Admin.svelte";
   import { api } from "../lib/api.js";
-  import { session, signOut } from "../lib/shop.svelte.js";
+  import { session, lastPhone } from "../lib/shop.svelte.js";
+  import SignOutButton from "../components/SignOutButton.svelte";
 
-  let form = $state({ phone: "", password: "" });
+  let form = $state({ phone: lastPhone(), password: "" });
   let error = $state("");
   let busy = $state(false);
 
@@ -31,11 +34,11 @@
     <h1>Admin sign in</h1>
     {#if session.user}
       <p class="note" style="margin-top: 0.75rem">{session.user.phone} is not an admin account. Sign out, then sign in with the admin number.</p>
-      <button type="button" class="btn btn-line" style="margin-top: 1rem" onclick={signOut}>Sign out</button>
+      <div class="actions" style="margin-top: 1rem"><SignOutButton /></div>
     {:else}
       <form class="form card" style="margin-top: 1.5rem" onsubmit={signIn}>
-        <label class="field"><span>Phone number</span><input type="tel" bind:value={form.phone} required maxlength="20" inputmode="tel" autocomplete="username" /></label>
-        <label class="field"><span>Password</span><input type="password" bind:value={form.password} required maxlength="200" autocomplete="current-password" /></label>
+        <label class="field"><span>Phone number</span><input type="tel" bind:value={form.phone} required {...phoneRules()} autocomplete="username" /></label>
+        <PasswordField label="Password" bind:value={form.password} required maxlength="200" autocomplete="current-password" />
         {#if error}<p class="form-error" role="alert">{error}</p>{/if}
         <button class="btn btn-go" disabled={busy}>Sign in</button>
       </form>

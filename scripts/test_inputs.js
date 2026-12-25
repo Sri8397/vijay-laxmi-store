@@ -114,7 +114,8 @@ async function main() {
         expect(await guest("POST", "/api/auth/register", body), 400, `sign up, ${field} = ${show(value)}`);
       }
     }
-    for (const address of [long(301), "a\u0000b", "a\nb\nc\nd\ne", ...WRONG_KINDS]) {
+    for (const address of [long(301), "a\u0000b", "a\nb\nc\nd\ne", "!!!\n@@@\n\n829119", "12\nMain Road\n\n000000",
+      "12\nMain Road\n\n012345", "12\nMain Road\n\n82911", "12\nMain Road\n\nabcdef", ...WRONG_KINDS]) {
       expect(await guest("POST", "/api/auth/register", { ...good, phone: "9000000009", address }), 400, `sign up, address = ${show(address)}`);
     }
     // Unusual but real.
@@ -216,14 +217,28 @@ async function main() {
     }
     expect(await customer("POST", reviews, { rating: 5, text: "बहुत अच्छा <3\nTwo lines" }), 200, "good review");
 
+    /* ── Categories ──────────────────────────────────────────── */
+    for (const [field, value] of [
+      ...["", "  ", "a", "123", "!!!", "-", "<i>", long(31), "a\nb", "Oils", "OILS", ...HIDDEN, ...WRONG_KINDS].map((v) => ["name", v]),
+      ...["123", long(31), "a\nb", ...WRONG_KINDS].map((v) => ["name_hi", v]),
+    ]) {
+      expect(await admin("POST", "/api/admin/categories", { name: "Honey", name_hi: "", [field]: value }), 400, `category, ${field} = ${show(value)}`);
+    }
+    expect(await admin("PUT", "/api/admin/categories/oil", { name: "Flours" }), 400, "category, another one's name");
+    expect(await admin("PUT", "/api/admin/categories/nope", { name: "Honey" }), 404, "category that is not there");
+    expect(await admin("DELETE", "/api/admin/categories/nope"), 404, "delete a category that is not there");
+    expect(await guest("POST", "/api/admin/categories", { name: "Honey" }), 401, "category, signed out");
+    for (let i = 4; i <= 12; i++) expect(await admin("POST", "/api/admin/categories", { name: `Extra ${i}` }), 200, `category ${i}`);
+    expect(await admin("POST", "/api/admin/categories", { name: "Thirteenth" }), 400, "a thirteenth category");
+
     /* ── Products ────────────────────────────────────────────── */
     const product = { category: "oil", name: "Test Oil", name_hi: "", weight: "1 L", price: 100, stock: 5, image: "", description: "", description_hi: "", active: true };
     const jpeg = (bytes) => `data:image/jpeg;base64,${Buffer.from(bytes).toString("base64")}`;
     const productCases = {
       category: [undefined, "", "toys", ["oil"], ...WRONG_KINDS],
-      name: ["", "  ", long(81), "a\nb", ...HIDDEN, ...WRONG_KINDS],
-      name_hi: [long(81), ...WRONG_KINDS],
-      weight: ["", long(31), ...WRONG_KINDS],
+      name: ["", "  ", "a", "123", "!!!!", "-5", "😀😀", long(81), "a\nb", ...HIDDEN, ...WRONG_KINDS],
+      name_hi: ["12345", "---", long(81), ...WRONG_KINDS],
+      weight: ["", "-1 L", "−2 kg", "0 kg", "0", "0.0 L", "abc", "!!", "-", long(31), ...WRONG_KINDS],
       price: [undefined, null, "", 0, -1, 1.5, 100001, "abc", "1e3", " 5 ", "0x10", true, [5], { valueOf: 1 }],
       stock: [undefined, null, "", -1, 1.5, 100001, "abc", true, [5]],
       image: ["javascript:alert(1)", "data:text/html,x", "http://a.test/x.jpg", "https://", "https:// a", 'https://a.test/x" onerror="1',
@@ -231,7 +246,8 @@ async function main() {
       description: [long(601), "a\u0000b", ...WRONG_KINDS],
       description_hi: [long(601), ...WRONG_KINDS],
       active: ["false", "yes", 0, 1, {}, []],
-      info: ["x", 5, true, [], { rows: 5 }, { rows: "no colon" }, { rows: ": 5" }, { rows: "Energy:" }, { rows: long(601) },
+      info: ["x", 5, true, [], { rows: 5 }, { rows: "no colon" }, { rows: ": 5" }, { rows: "Energy:" }, { rows: long(901) },
+        { rows: "Energy: -884 kcal" }, { rows: "Fat: −1 g" }, { rows: "123: 45" }, { rows: "!!: 5" }, { rows: "Energy: ??" },
         { rows: Array(13).fill("a: 1").join("\n") }, { points: Array(7).fill("a").join("\n") }, { points: long(601) },
         { basis: long(41) }, { uses: long(201) }, { uses: "a\nb" }, { note: long(401) }, { note: "a\u0000b" }, { note_hi: ["x"] },
         { source: "javascript:alert(1)" }, { source: "http://a.test/x" }],
@@ -246,6 +262,12 @@ async function main() {
       }
     }
     check((await admin("GET", "/api/admin/products")).json.length === before, "a refused product was saved");
+    const full = Array(12).fill("N".repeat(40) + ": " + "9".repeat(30)).join("\n");
+    for (const extra of [{ name: "घी Ghee", name_hi: "घी", weight: "0.5 L" }, { weight: "१ लीटर" }, { weight: "Pack of 2" }, { info: { rows: full } }, { info: { rows: "Trans fat: Nil" } }]) {
+      const added = await admin("POST", "/api/admin/products", { ...product, ...extra, active: false });
+      expect(added, 200, `unusual but real product, ${show(JSON.stringify(extra))}`);
+      await admin("DELETE", `/api/admin/products/${added.json?.product?.id ?? added.json?.id}`);
+    }
     expect(await admin("POST", "/api/admin/products", product), 200, "good product");
     expect(await admin("PUT", "/api/admin/products/nope", product), 404, "editing a product that is not there");
 

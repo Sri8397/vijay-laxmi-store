@@ -1,22 +1,24 @@
 <script>
   import ProductCard from "../components/ProductCard.svelte";
   import { route, link } from "../lib/router.svelte.js";
-  import { t } from "../lib/i18n.svelte.js";
+  import { t, local } from "../lib/i18n.svelte.js";
   import { catalog, loadProducts } from "../lib/shop.svelte.js";
 
   const category = $derived(new URLSearchParams(route.search).get("category") || "all");
   // Only categories with something to sell get a filter.
-  const stocked = $derived(["oil", "flour", "spice"].filter((c) => catalog.products.some((p) => p.category === c)));
+  const stocked = $derived(catalog.categories.filter((c) => catalog.products.some((p) => p.category === c.id)));
+  const current = $derived(catalog.categories.find((c) => c.id === category));
   const shown = $derived(catalog.products.filter((p) => category === "all" || p.category === category));
 </script>
 
 <div class="wrap">
   <div class="head">
-    <h1>{t(category === "all" ? "shop" : category)}</h1>
+    <h1>{current ? local(current, "name") : t("shop")}</h1>
     {#if stocked.length > 1}
     <nav class="chips" aria-label={t("byCategory")}>
-      {#each ["all", ...stocked] as c}
-        <a href={c === "all" ? "/shop" : `/shop?category=${c}`} use:link aria-current={category === c ? "page" : undefined}>{t(c)}</a>
+      <a href="/shop" use:link aria-current={category === "all" ? "page" : undefined}>{t("all")}</a>
+      {#each stocked as c (c.id)}
+        <a href={`/shop?category=${c.id}`} use:link aria-current={category === c.id ? "page" : undefined}>{local(c, "name")}</a>
       {/each}
     </nav>
     {/if}

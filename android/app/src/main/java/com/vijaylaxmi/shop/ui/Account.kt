@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
@@ -46,12 +47,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vijaylaxmi.shop.Account
 import com.vijaylaxmi.shop.Address
+import com.vijaylaxmi.shop.MAX_ACCOUNTS
 import com.vijaylaxmi.shop.ApiError
 import com.vijaylaxmi.shop.PHONE
 import com.vijaylaxmi.shop.Screen
 import com.vijaylaxmi.shop.TEL
 import com.vijaylaxmi.shop.User
+import com.vijaylaxmi.shop.validName
 import com.vijaylaxmi.shop.validPhone
 import kotlinx.coroutines.launch
 
@@ -63,14 +67,14 @@ fun AuthScreen(screen: Screen.Auth) {
     val scope = rememberCoroutineScope()
     var joining by rememberSaveable { mutableStateOf(screen.joining) }
     var name by rememberSaveable { mutableStateOf("") }
-    var phone by rememberSaveable { mutableStateOf("") }
+    var phone by rememberSaveable { mutableStateOf(screen.phone ?: if (screen.joining) "" else store.lastPhone) }
     var password by remember { mutableStateOf("") } // never written to saved state
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
 
     fun submit() {
         error = when {
-            joining && name.trim().length < 2 -> store.t("nameRule")
+            joining && !validName(name) -> store.t("nameRule")
             !validPhone(phone) -> store.t("phoneRule")
             joining && password.length < 8 -> store.t("passwordHint")
             password.isEmpty() -> store.t("password")
@@ -80,7 +84,7 @@ fun AuthScreen(screen: Screen.Auth) {
         busy = true
         scope.launch {
             try {
-                store.user = store.io { if (joining) register(name, phone, password) else login(phone, password) }
+                store.signIn { if (joining) register(name, phone, password) else login(phone, password) }
                 store.back()
                 screen.next?.let { next -> if (!(store.user?.isAdmin == true && next == Screen.Checkout)) store.open(next) }
             } catch (e: ApiError) {
@@ -97,8 +101,8 @@ fun AuthScreen(screen: Screen.Auth) {
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (joining) Field(t("name"), name, { name = it }, 60)
-                Field(t("phone"), phone, { phone = it }, 20, KeyboardType.Phone, hint = if (joining) t("phoneLogin") else "")
+                if (joining) Field(t("name"), name, { name = it }, 80)
+                Field(t("phone"), phone, { phone = phoneChars(it) }, 20, KeyboardType.Phone, hint = if (joining) t("phoneLogin") else "")
                 Field(t("password"), password, { password = it }, 200, KeyboardType.Password, hint = if (joining) t("passwordHint") else "")
                 ErrorText(error)
                 GoButton(t(if (joining) "createBtn" else "signIn"), Modifier.fillMaxWidth(), enabled = !busy) { submit() }
@@ -109,6 +113,9 @@ fun AuthScreen(screen: Screen.Auth) {
                 Note(t(if (joining) "haveAccount" else "newHere"))
                 LinkButton(t(if (joining) "signIn" else "createLink")) {
                     joining = !joining
+                    // The remembered number already has an account.
+                    val known = screen.phone ?: store.lastPhone
+                    if (joining && phone == known) phone = "" else if (!joining && phone.isEmpty()) phone = known
                     error = ""
                 }
             }
@@ -129,10 +136,20 @@ fun AccountScreen() {
         Page {
             item { Empty(t("signInFirst"), t("signIn")) { store.open(Screen.Auth()) } }
             item { LineButton(t("createLink"), Modifier.fillMaxWidth()) { store.open(Screen.Auth(joining = true)) } }
+            if (store.accounts.isNotEmpty()) item { Accounts(store.accounts, canAdd = false) }
             item { LinkButton(t("privacy"), Modifier.fillMaxWidth()) { store.open(Screen.Privacy) } }
         }
         return
     }
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    // One stray tap should not end the session.
+    if (leaving) AlertDialog(
+        onDismissRequest = { leaving = false },
+        text = { Text(t("signOutAsk")) },
+        confirmButton = { TextButton({ leaving = false; store.signOut() }) { Text(t("yesSignOut")) } },
+        dismissButton = { TextButton({ leaving = false }) { Text(t("staySignedIn")) } },
+    )
+
     Page {
         item {
             Row(
@@ -146,6 +163,7 @@ fun AccountScreen() {
                 }
             }
         }
+        item { Accounts(store.accounts.filter { it.id != user.id }, canAdd = store.accounts.size < MAX_ACCOUNTS) }
         item {
             Group {
                 if (user.isAdmin) {
@@ -169,13 +187,57 @@ fun AccountScreen() {
             Group {
                 MenuRow(Icons.Filled.Info, t("privacy")) { store.open(Screen.Privacy) }
                 Line()
-                MenuRow(Icons.AutoMirrored.Filled.ExitToApp, t("signOut"), opens = false) { store.signOut() }
+                MenuRow(Icons.AutoMirrored.Filled.ExitToApp, t("signOut"), opens = false) { leaving = true }
                 if (!user.isAdmin) {
                     Line()
                     MenuRow(Icons.Filled.Delete, t("deleteAccount"), danger = true) { store.open(Screen.DeleteAccount) }
                 }
             }
         }
+    }
+}
+
+/** The other accounts kept on this phone: tap one to change to it. */
+@Composable
+private fun Accounts(others: List<Account>, canAdd: Boolean) {
+    val store = LocalStore.current
+    var removing by remember { mutableStateOf<Account?>(null) }
+    removing?.let { account ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(account.name) },
+            text = { Text(t("removeAsk")) },
+            confirmButton = { TextButton({ removing = null; store.removeAccount(account) }) { Text(t("removeAccount")) } },
+            dismissButton = { TextButton({ removing = null }) { Text(t("keepIt")) } },
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Note(t("accounts"))
+        Group {
+            others.forEachIndexed { i, account ->
+                if (i > 0) Line()
+                Row(
+                    Modifier.fillMaxWidth().clickable(enabled = !store.switching) { store.switchTo(account) }
+                        .heightIn(min = 60.dp).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Avatar(account.name, 36.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(account.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            if (account.cookie.isEmpty()) "${account.phone} · ${t("passwordNeeded")}" else account.phone,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 18.sp,
+                        )
+                    }
+                    TextButton({ removing = account }) { Text(t("removeAccount")) }
+                }
+            }
+            if (canAdd) {
+                if (others.isNotEmpty()) Line()
+                MenuRow(Icons.Filled.Add, t("addAccount")) { store.open(Screen.Auth(phone = "")) }
+            }
+        }
+        ErrorText(store.switchError)
     }
 }
 
@@ -247,7 +309,7 @@ fun DetailsScreen() = AccountPage(t("yourDetails")) { user ->
     fun save() {
         done = false
         error = when {
-            name.trim().length < 2 -> store.t("nameRule")
+            !validName(name) -> store.t("nameRule")
             !validPhone(phone) -> store.t("phoneRule")
             // The address is optional here, but not half of one.
             address.join().isNotEmpty() && !address.complete ->
@@ -267,8 +329,8 @@ fun DetailsScreen() = AccountPage(t("yourDetails")) { user ->
         }
     }
 
-    Field(t("name"), name, { name = it }, 60)
-    Field(t("phone"), phone, { phone = it }, 20, KeyboardType.Phone, hint = t("phoneLogin"), enabled = !user.isAdmin)
+    Field(t("name"), name, { name = it }, 80)
+    Field(t("phone"), phone, { phone = phoneChars(it) }, 20, KeyboardType.Phone, hint = t("phoneLogin"), enabled = !user.isAdmin)
     AddressFields(address, { address = it })
     ErrorText(error)
     GoButton(t("save"), Modifier.fillMaxWidth(), enabled = !busy) { save() }
@@ -341,6 +403,8 @@ fun DeleteAccountScreen() = AccountPage(t("deleteAccount")) {
                 scope.launch {
                     try {
                         store.io { deleteAccount(password) }
+                        store.forgetPhone()
+                        store.user?.let { store.forgetAccount(it.id) }
                         store.tab(Screen.Shop)
                         store.user = null
                     } catch (e: ApiError) {

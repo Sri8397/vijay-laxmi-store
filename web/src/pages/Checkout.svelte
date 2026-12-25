@@ -113,7 +113,7 @@
               {/snippet}
             </AddressFields>
           {/if}
-          <label class="field"><span>{t("notes")}</span><textarea bind:value={form.notes} maxlength="300"></textarea></label>
+          <label class="field"><span>{t("notes")}</span><textarea bind:value={form.notes} maxlength="300"></textarea><small class="count">{form.notes.length} / 300</small></label>
         {:else if step === 2}
           <fieldset class="options">
             <legend>{t("payment")}</legend>

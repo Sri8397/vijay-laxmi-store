@@ -84,7 +84,7 @@ Then open <http://127.0.0.1:3600>. Without Turso settings the data is kept in `s
 | **Payment** | Cash on delivery or at pickup. Online payment is marked *coming soon* |
 | **Orders** | A receipt with a QR code that can be saved as a picture, and cancelling before the mill confirms |
 | **Reviews** | Customers can rate what has been delivered to them |
-| **Admin** | Orders, products with photos from the gallery or camera, and customer password resets |
+| **Admin** | Orders, categories, products with photos from the gallery or camera, and customer password resets |
 | **Languages** | English and Hindi |
 | **Night mode** | The truck switch in the header |
 
@@ -156,7 +156,7 @@ Render's free server sleeps after 15 minutes without visitors and takes about a 
 
 ## Android app
 
-A native app in Kotlin and Jetpack Compose, in [`android`](android). It calls the website's own API, so prices, stock and orders are always the same in both. It has the shop, cart, checkout, orders with QR receipts, the account pages and the admin's orders, products and customers.
+A native app in Kotlin and Jetpack Compose, in [`android`](android). It calls the website's own API, so prices, stock and orders are always the same in both. It has the shop, cart, checkout, orders with QR receipts, the account pages and the admin's orders, products, categories and customers.
 
 To build it you need the Android SDK and JDK 17 or newer.
 

@@ -19,10 +19,16 @@ const info = eval(`${read("web/src/lib/info.js").replace(/^export /gm, "")}; INF
 Object.assign(text, {
   locationBlocked: ["Location is blocked. Allow it for this app in your phone's settings, then check again.", "लोकेशन बंद है। फ़ोन की सेटिंग में इस ऐप को अनुमति दें, फिर जाँचें।"],
   imageSaved: ["Saved to your photos.", "फ़ोटो में सहेज लिया।"],
+  accounts: ["Accounts on this phone", "इस फ़ोन के अकाउंट"],
+  addAccount: ["Add another account", "दूसरा अकाउंट जोड़ें"],
+  passwordNeeded: ["Password needed", "पासवर्ड लगेगा"],
+  removeAccount: ["Remove", "हटाएँ"],
+  removeAsk: ["Remove this account from this phone?", "यह अकाउंट इस फ़ोन से हटाएँ?"],
+  keepIt: ["Keep", "रहने दें"],
 });
 const onPhone = [
-  ["On your phone", "The app keeps you signed in and remembers your cart and language on this phone."],
-  ["आपके फ़ोन में", "ऐप आपको साइन इन रखता है, और आपका कार्ट व भाषा इसी फ़ोन में याद रखता है।"],
+  ["On your phone", "The app keeps you signed in, to up to three accounts you add, and remembers your cart, your language and, after you sign out, your phone number on this phone."],
+  ["आपके फ़ोन में", "ऐप आपको साइन इन रखता है (आपके जोड़े हुए तीन अकाउंट तक), और आपका कार्ट, भाषा व साइन आउट के बाद आपका फ़ोन नंबर इसी फ़ोन में याद रखता है।"],
 ];
 privacy.forEach((sections, i) => {
   sections[5] = onPhone[i];

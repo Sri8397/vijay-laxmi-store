@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vijaylaxmi.shop.Api
 import com.vijaylaxmi.shop.ApiError
+import com.vijaylaxmi.shop.Category
 import com.vijaylaxmi.shop.Customer
 import com.vijaylaxmi.shop.Order
 import com.vijaylaxmi.shop.Product
@@ -230,28 +231,27 @@ fun AdminOrderScreen(number: Int) {
 
 /* ── Products ──────────────────────────────────────────────────────── */
 
-private val FILTERS: List<Pair<String, (Product) -> Boolean>> = listOf(
-    "All" to { _ -> true },
-    "Oil" to { p -> p.category == "oil" },
-    "Flour" to { p -> p.category == "flour" },
-    "Spices" to { p -> p.category == "spice" },
-    "Low stock" to { p -> p.stock <= LOW_STOCK },
-    "Hidden" to { p -> !p.active },
-)
+private class Filter(val id: String, val label: String, val matches: (Product) -> Boolean)
+
+private fun filtersFor(categories: List<Category>) = listOf(Filter("all", "All") { true }) +
+    categories.map { c -> Filter(c.id, c.name) { it.category == c.id } } +
+    Filter("low", "Low stock") { it.stock <= LOW_STOCK } +
+    Filter("hidden", "Hidden") { !it.active }
 
 @Composable
 fun AdminProductsScreen() {
     val store = LocalStore.current
     val scope = rememberCoroutineScope()
     val products = rememberLoaded { adminProducts() }
-    var filter by rememberSaveable { mutableStateOf("All") }
+    var filter by rememberSaveable { mutableStateOf("all") }
     var search by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf("") }
-    val matches = FILTERS.first { it.first == filter }.second
+    val filters = filtersFor(store.categories)
+    val chosen = filters.find { it.id == filter } ?: filters.first()
     val all = products.value
     val listed = all.orEmpty().filter {
-        matches(it) && "${it.name} ${it.nameHi} ${it.weight}".contains(search.trim(), ignoreCase = true)
+        chosen.matches(it) && "${it.name} ${it.nameHi} ${it.weight}".contains(search.trim(), ignoreCase = true)
     }
 
     fun show(product: Product) {
@@ -269,8 +269,13 @@ fun AdminProductsScreen() {
         }
     }
 
-    AdminPage("Products", products.reload, products.error) {
-        item { GoButton("+ Add product", Modifier.fillMaxWidth()) { store.open(Screen.AdminProduct("")) } }
+    AdminPage("Products", { products.reload(); store.loadProducts() }, products.error) {
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LineButton("Categories", Modifier.weight(1f)) { store.open(Screen.AdminCategories) }
+                GoButton("+ Add product", Modifier.weight(1f)) { store.open(Screen.AdminProduct("")) }
+            }
+        }
         if (all == null) {
             if (products.error.isEmpty()) item { Loading("Loading") }
             return@AdminPage
@@ -278,8 +283,8 @@ fun AdminProductsScreen() {
         item { Field("Search products", search, { search = it }, 80) }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((label, test) in FILTERS) {
-                    FilterChip(filter == label, { filter = label }, { Text("$label (${all.count(test)})") })
+                for (f in filters) {
+                    FilterChip(chosen.id == f.id, { filter = f.id }, { Text("${f.label} (${all.count(f.matches)})") })
                 }
             }
         }

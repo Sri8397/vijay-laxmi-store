@@ -48,6 +48,18 @@
    "Sign Out",
    "साइन आउट"
   ],
+  "signOutAsk": [
+   "Sign out of this device?",
+   "इस डिवाइस से साइन आउट करें?"
+  ],
+  "yesSignOut": [
+   "Yes, sign out",
+   "हाँ, साइन आउट करें"
+  ],
+  "staySignedIn": [
+   "Stay signed in",
+   "साइन इन रहें"
+  ],
   "privacy": [
    "Privacy and account deletion",
    "गोपनीयता और अकाउंट हटाना"
@@ -424,6 +436,14 @@
    "Password",
    "पासवर्ड"
   ],
+  "showPassword": [
+   "Show password",
+   "पासवर्ड दिखाएँ"
+  ],
+  "hidePassword": [
+   "Hide password",
+   "पासवर्ड छिपाएँ"
+  ],
   "forgot": [
    "Forgot your password? Call the mill and we'll set a new one:",
    "पासवर्ड भूल गए? मिल को फ़ोन करें, हम नया पासवर्ड बना देंगे:"
@@ -471,6 +491,14 @@
   "phoneRule": [
    "A 10-digit mobile number",
    "10 अंकों का मोबाइल नंबर"
+  ],
+  "pinRule": [
+   "A 6-digit PIN code",
+   "6 अंकों का पिन कोड"
+  ],
+  "addressRule": [
+   "Words or numbers, not only symbols",
+   "शब्द या अंक लिखें, केवल चिह्न नहीं"
   ],
   "phone": [
    "Phone number",
@@ -675,6 +703,30 @@
   "imageSaved": [
    "Saved to your photos.",
    "फ़ोटो में सहेज लिया।"
+  ],
+  "accounts": [
+   "Accounts on this phone",
+   "इस फ़ोन के अकाउंट"
+  ],
+  "addAccount": [
+   "Add another account",
+   "दूसरा अकाउंट जोड़ें"
+  ],
+  "passwordNeeded": [
+   "Password needed",
+   "पासवर्ड लगेगा"
+  ],
+  "removeAccount": [
+   "Remove",
+   "हटाएँ"
+  ],
+  "removeAsk": [
+   "Remove this account from this phone?",
+   "यह अकाउंट इस फ़ोन से हटाएँ?"
+  ],
+  "keepIt": [
+   "Keep",
+   "रहने दें"
   ]
  },
  "privacy": [
@@ -701,7 +753,7 @@
    ],
    [
     "On your phone",
-    "The app keeps you signed in and remembers your cart and language on this phone."
+    "The app keeps you signed in, to up to three accounts you add, and remembers your cart, your language and, after you sign out, your phone number on this phone."
    ],
    [
     "Deleting your account",
@@ -731,7 +783,7 @@
    ],
    [
     "आपके फ़ोन में",
-    "ऐप आपको साइन इन रखता है, और आपका कार्ट व भाषा इसी फ़ोन में याद रखता है।"
+    "ऐप आपको साइन इन रखता है (आपके जोड़े हुए तीन अकाउंट तक), और आपका कार्ट, भाषा व साइन आउट के बाद आपका फ़ोन नंबर इसी फ़ोन में याद रखता है।"
    ],
    [
     "अकाउंट हटाना",

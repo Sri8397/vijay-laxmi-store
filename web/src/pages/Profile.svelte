@@ -1,11 +1,13 @@
 <script>
+  import PasswordField from "../components/PasswordField.svelte";
   import { t } from "../lib/i18n.svelte.js";
   import { api } from "../lib/api.js";
-  import { session, signOut } from "../lib/shop.svelte.js";
+  import { session, keepPhone } from "../lib/shop.svelte.js";
   import { link, navigate } from "../lib/router.svelte.js";
   import { parseAddress, joinAddress } from "../lib/address.js";
   import { nameRules, phoneRules } from "../lib/rules.js";
   import AddressFields from "../components/AddressFields.svelte";
+  import SignOutButton from "../components/SignOutButton.svelte";
 
   let password = $state("");
   let deleteError = $state("");
@@ -16,6 +18,7 @@
     if (!confirm(t("deleteConfirm"))) return;
     try {
       await api("/account", { method: "DELETE", body: { password } });
+      keepPhone("");
       navigate("/", { replace: true });
       session.user = null;
     } catch (e) {
@@ -79,7 +82,7 @@
         {:else}
           <a class="btn btn-go" href="/orders" use:link>{t("myOrders")}</a>
         {/if}
-        <button type="button" class="btn btn-line" onclick={signOut}>{t("signOut")}</button>
+        <SignOutButton />
       </div>
     </div>
     <div class="side rise" style="--i: 2">
@@ -102,13 +105,9 @@
           <form class="form" onsubmit={changePassword}>
             <!-- Tells a password manager whose password this is. -->
             <input type="tel" value={session.user?.phone} autocomplete="username" readonly hidden />
-            <label class="field"><span>{t("currentPassword")}</span><input type="password" bind:value={pass.current} required maxlength="200" autocomplete="current-password" /></label>
-            <label class="field">
-              <span>{t("newPassword")}</span>
-              <input type="password" bind:value={pass.password} required minlength="8" maxlength="200" autocomplete="new-password" />
-              <small>{t("passwordHint")}</small>
-            </label>
-            <label class="field"><span>{t("confirmPassword")}</span><input type="password" bind:value={pass.again} required maxlength="200" autocomplete="new-password" /></label>
+            <PasswordField label={t("currentPassword")} bind:value={pass.current} required maxlength="200" autocomplete="current-password" />
+            <PasswordField label={t("newPassword")} hint={t("passwordHint")} bind:value={pass.password} required minlength="8" maxlength="200" autocomplete="new-password" />
+            <PasswordField label={t("confirmPassword")} bind:value={pass.again} required maxlength="200" autocomplete="new-password" />
             {#if passError}<p class="form-error" role="alert">{passError}</p>{/if}
             <div class="save-row">
               <button class="btn btn-go">{t("changePassword")}</button>
@@ -120,7 +119,7 @@
           <summary>{t("deleteAccount")}</summary>
           <form class="form" onsubmit={remove}>
             <p class="note">{t("deleteText")} <a href="/privacy" use:link>{t("privacy")}</a></p>
-            <label class="field"><span>{t("password")}</span><input type="password" bind:value={password} required autocomplete="current-password" /></label>
+            <PasswordField label={t("password")} bind:value={password} required autocomplete="current-password" />
             {#if deleteError}<p class="form-error" role="alert">{deleteError}</p>{/if}
             <button class="btn btn-line">{t("deleteAccount")}</button>
           </form>

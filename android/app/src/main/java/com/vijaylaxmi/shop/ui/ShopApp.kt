@@ -103,6 +103,7 @@ private fun Show(screen: Screen) = when (screen) {
     Screen.DeleteAccount -> DeleteAccountScreen()
     Screen.AdminOrders -> AdminOrdersScreen()
     Screen.AdminProducts -> AdminProductsScreen()
+    Screen.AdminCategories -> AdminCategoriesScreen()
     Screen.AdminCustomers -> AdminCustomersScreen()
     is Screen.AdminOrder -> AdminOrderScreen(screen.number)
     is Screen.AdminProduct -> AdminProductScreen(screen.id)
@@ -151,7 +152,7 @@ private fun Tabs() {
             selected = current == to || (to == Screen.Cart && current == Screen.Checkout) ||
                 (to == Screen.Account && (current is Screen.Auth || current == Screen.Orders ||
                     current == Screen.Details || current == Screen.Password || current == Screen.DeleteAccount ||
-                    current == Screen.AdminOrders || current == Screen.AdminProducts || current == Screen.AdminCustomers ||
+                    current == Screen.AdminOrders || current == Screen.AdminProducts || current == Screen.AdminCustomers || current == Screen.AdminCategories ||
                     current is Screen.AdminOrder || current is Screen.AdminProduct || current is Screen.AdminPassword)),
             onClick = { store.tab(to) },
             icon = icon,

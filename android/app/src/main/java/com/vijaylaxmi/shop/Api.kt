@@ -36,7 +36,8 @@ class Api(private val base: String, private val session: SessionStore) {
 
     private fun call(method: String, path: String, body: JSONObject? = null): String {
         val request = Request.Builder().url("$base/api$path")
-        session.cookie?.let { request.header("Cookie", it) }
+        val sent = session.cookie
+        sent?.let { request.header("Cookie", it) }
         if (method != "GET") {
             request.method(method, (body ?: JSONObject()).toString().toRequestBody("application/json".toMediaType()))
         }
@@ -46,7 +47,8 @@ class Api(private val base: String, private val session: SessionStore) {
             client.newCall(request.build()).execute().use { response ->
                 status = response.code
                 text = response.body.string()
-                response.headers("Set-Cookie").firstOrNull { it.startsWith("vl_session=") }?.let {
+                // A late answer must not touch an account switched to since it was asked.
+                response.headers("Set-Cookie").firstOrNull { it.startsWith("vl_session=") && session.cookie == sent }?.let {
                     val pair = it.substringBefore(';')
                     session.cookie = pair.takeIf { p -> p.substringAfter('=').isNotEmpty() }
                 }
@@ -55,7 +57,7 @@ class Api(private val base: String, private val session: SessionStore) {
             throw ApiError("Cannot reach the shop. Check your connection and try again.", 0)
         }
         // 401 from sign-in only means a wrong password.
-        if (status == 401 && path != "/auth/login") {
+        if (status == 401 && path != "/auth/login" && session.cookie == sent) {
             session.cookie = null
             onSignedOut()
         }
@@ -79,6 +81,8 @@ class Api(private val base: String, private val session: SessionStore) {
 
     fun products(): List<Product> = list("/products").objects().map(::product)
 
+    fun categories(): List<Category> = list("/categories").objects().map(::category)
+
     fun me(): User? = obj("GET", "/auth/me").optJSONObject("user")?.let(::user)
 
     fun login(phone: String, password: String): User =
@@ -92,6 +96,17 @@ class Api(private val base: String, private val session: SessionStore) {
             call("POST", "/auth/logout")
         } finally {
             session.cookie = null // signed out on this phone even with no network
+        }
+    }
+
+    /** Ends a sign-in other than the one in use, which stays as it is. */
+    fun endSession(cookie: String) {
+        val request = Request.Builder().url("$base/api/auth/logout").header("Cookie", cookie)
+            .post("{}".toRequestBody("application/json".toMediaType())).build()
+        try {
+            client.newCall(request).execute().close()
+        } catch (e: IOException) {
+            throw ApiError("Cannot reach the shop. Check your connection and try again.", 0)
         }
     }
 
@@ -160,6 +175,17 @@ class Api(private val base: String, private val session: SessionStore) {
 
     fun deleteProduct(id: String) {
         call("DELETE", "/admin/products/${segment(id)}")
+    }
+
+    fun addCategory(name: String, nameHi: String): Category =
+        category(obj("POST", "/admin/categories", json("name" to name, "name_hi" to nameHi)))
+
+    fun saveCategory(id: String, name: String, nameHi: String) {
+        call("PUT", "/admin/categories/${segment(id)}", json("name" to name, "name_hi" to nameHi))
+    }
+
+    fun deleteCategory(id: String) {
+        call("DELETE", "/admin/categories/${segment(id)}")
     }
 
     fun customers(): List<Customer> =
