@@ -140,6 +140,16 @@ fun Title(text: String, modifier: Modifier = Modifier) =
 fun Heading(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, fontSize = 19.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold)
 
+/** Smaller text for the contact and shop screens, which hold a lot on one phone screen. */
+@Composable
+fun SmallTitle(text: String) = Text(text, fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
+
+@Composable
+fun Label(text: String) = Text(text, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+
+@Composable
+fun Line(text: String) = Text(text, fontSize = 14.sp, lineHeight = 20.sp)
+
 @Composable
 fun Note(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) =
     Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, lineHeight = 20.sp, textAlign = align)

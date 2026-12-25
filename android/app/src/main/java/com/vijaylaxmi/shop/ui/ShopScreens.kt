@@ -65,8 +65,8 @@ fun ShopScreen() {
                 Column(Modifier.fillMaxWidth()) {
                     MillScene(Modifier.fillMaxWidth().height(160.dp))
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Title(t("heroTitle"))
-                        Text(t("heroSub"))
+                        SmallTitle(t("heroTitle"))
+                        Line(t("heroSub"))
                         LineButton(PHONE) { context.view(TEL) }
                     }
                 }
@@ -74,8 +74,8 @@ fun ShopScreen() {
         }
         item {
             Panel {
-                Heading(t("delivery"))
-                Text(t("freeDelivery"))
+                Label(t("delivery"))
+                Line(t("freeDelivery"))
                 Note(t("cutoff"))
             }
         }
@@ -110,10 +110,10 @@ private fun ProductCard(product: Product, modifier: Modifier) {
     val open = { store.open(Screen.Detail(product.id)) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ProductPicture(product.image, product.category, name, Modifier.fillMaxWidth().aspectRatio(0.85f).clickable(onClick = open))
-        Text(name, Modifier.clickable(onClick = open), fontWeight = FontWeight.SemiBold, maxLines = 2)
+        Text(name, Modifier.clickable(onClick = open), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
         Note(product.weight)
         Spacer(Modifier.weight(1f))
-        Text(rupees(product.price), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text(rupees(product.price), fontWeight = FontWeight.Bold, fontSize = 16.sp)
         AddButton(product, Modifier.fillMaxWidth())
     }
 }

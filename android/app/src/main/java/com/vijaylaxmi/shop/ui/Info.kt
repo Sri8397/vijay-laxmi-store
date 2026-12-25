@@ -13,32 +13,32 @@ import com.vijaylaxmi.shop.TEL
 fun ContactScreen() {
     val context = LocalContext.current
     Page {
-        item { Title(t("visit")) }
+        item { SmallTitle(t("visit")) }
         item {
             Panel {
-                Heading(t("address"))
-                Text(t("addressLine"))
-                Heading(t("phone"))
-                Text("$PHONE · ${t("owner")}")
-                Heading(t("timings"))
-                Text(t("hours"))
-                Heading(t("licence"))
-                Text("21126182000029")
+                Label(t("address"))
+                Line(t("addressLine"))
+                Label(t("phone"))
+                Line("$PHONE · ${t("owner")}")
+                Label(t("timings"))
+                Line(t("hours"))
+                Label(t("licence"))
+                Line("21126182000029")
                 GoButton(PHONE, Modifier.fillMaxWidth()) { context.view(TEL) }
                 LineButton(t("directions"), Modifier.fillMaxWidth()) { context.view(MAP) }
             }
         }
         item {
             Panel {
-                Heading(t("delivery"))
-                Text(t("freeDelivery"))
-                Text(t("slot"))
+                Label(t("delivery"))
+                Line(t("freeDelivery"))
+                Line(t("slot"))
                 Note(t("cutoff"))
             }
         }
         item {
             Panel {
-                Heading(t("storyTitle"))
+                Label(t("storyTitle"))
                 Note(t("story1"))
                 Note(t("story2"))
             }
