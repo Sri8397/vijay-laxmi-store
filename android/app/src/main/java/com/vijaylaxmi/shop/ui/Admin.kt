@@ -101,6 +101,7 @@ fun AdminPage(title: String, reload: (() -> Unit)? = null, error: String = "", c
 fun AdminOrdersScreen() {
     val store = LocalStore.current
     val orders = rememberLoaded { adminOrders() }
+    LaunchedEffect(store.newestOrder) { if (store.newestOrder > 0) orders.reload() }
     var picked by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var limit by rememberSaveable { mutableStateOf(PAGE) }
     val all = orders.value
@@ -194,6 +195,7 @@ fun AdminOrderScreen(number: Int) {
                 if (!order.cancelled) Note(stepsOf(order).joinToString("  →  ") { store.t(it) })
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 for (item in order.items) SumRow("${item.name}, ${item.weight} × ${item.qty}", rupees(item.price * item.qty))
+                ChargeRows(order.fee, order.discount, "Delivery fee", "Discount")
                 SumRow("Total", rupees(order.total), bold = true)
             }
         }

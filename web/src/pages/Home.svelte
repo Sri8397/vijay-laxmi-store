@@ -1,6 +1,7 @@
 <script>
   import Scene from "../components/Scene.svelte";
   import ProductCard from "../components/ProductCard.svelte";
+  import Offer from "../components/Offer.svelte";
   import { link } from "../lib/router.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
   import { catalog, PHONE, TEL } from "../lib/shop.svelte.js";
@@ -21,6 +22,7 @@
 </div>
 
 <div class="wrap">
+  <Offer href="/shop" />
   {#if catalog.products.length}
     <section class="block">
       <h2>{t("ourProducts")}</h2>

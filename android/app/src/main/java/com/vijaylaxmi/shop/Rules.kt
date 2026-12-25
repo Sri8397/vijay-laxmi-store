@@ -102,6 +102,31 @@ data class Mill(val lat: Double, val lng: Double, val rangeMetres: Double, val m
     }
 }
 
+data class Charges(val fee: Int, val discount: Int, val total: Int)
+
+/** Delivery fee and discount, worked out as the server does it.  Each tier is "below this many rupees" to fee. */
+data class Fees(val tiers: List<Pair<Int, Int>>, val discountFrom: Int, val discountPercent: Int) {
+    fun of(subtotal: Int, delivery: Boolean): Charges {
+        val fee = if (delivery) tiers.firstOrNull { subtotal < it.first }?.second ?: 0 else 0
+        val discount = if (subtotal >= discountFrom) (subtotal * discountPercent + 99) / 100 else 0
+        return Charges(fee, discount, subtotal + fee - discount)
+    }
+
+    /** What a little more in the basket would get: first free delivery, then the discount. */
+    fun nudge(subtotal: Int, delivery: Boolean): Pair<String, Int>? = when {
+        of(subtotal, delivery).fee > 0 -> "addForFree" to tiers.last().first - subtotal
+        subtotal < discountFrom -> "addForOff" to discountFrom - subtotal
+        else -> null
+    }
+}
+
+/** Orders still waiting that have not been seen. The first look, with nothing seen, only notes where things stand. */
+fun newOrders(orders: List<Order>, seen: Int): List<Order> =
+    if (seen < 0) emptyList() else orders.filter { it.number > seen && it.status == "pending" }.sortedBy { it.number }
+
+/** Looking keeps the free server awake, so a closed app does not ask between 9 PM and 6 AM. */
+fun alertHours(now: Instant): Boolean = now.atZone(INDIA).hour in 6..20
+
 /** Cart lines that still match a product on sale; no line asks for more than there is. */
 fun cartItems(lines: List<CartLine>, products: List<Product>): List<Pair<CartLine, Product>> =
     lines.mapNotNull { line -> products.find { it.id == line.id }?.let { line to it } }

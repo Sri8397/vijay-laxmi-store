@@ -75,8 +75,16 @@ fun CartScreen() {
                     }
                 }
                 item {
+                    // Shown as a delivery, which is what checkout starts with.
+                    val subtotal = items.sumOf { it.first.qty * it.second.price }
+                    val sum = store.content.fees.of(subtotal, delivery = true)
                     Panel {
-                        SumRow(t("total"), rupees(items.sumOf { it.first.qty * it.second.price }), bold = true)
+                        if (sum.total != subtotal) SumRow(t("subtotal"), rupees(subtotal))
+                        ChargeRows(sum.fee, sum.discount, t("deliveryFee"), t("discount"))
+                        SumRow(t("total"), rupees(sum.total), bold = true)
+                        store.content.fees.nudge(subtotal, delivery = true)?.let { (key, more) ->
+                            Text(t(key).replace("{x}", rupees(more)), fontWeight = FontWeight.SemiBold)
+                        }
                         Note(t("cartNote"))
                         GoButton(t("checkout"), Modifier.fillMaxWidth()) {
                             store.open(if (store.user == null) Screen.Auth(next = Screen.Checkout) else Screen.Checkout)
@@ -300,7 +308,11 @@ fun CheckoutScreen() {
                 for ((line, product) in items) {
                     SumRow("${store.local(product.name, product.nameHi)}, ${product.weight} × ${line.qty}", rupees(product.price * line.qty))
                 }
-                SumRow(t("total"), rupees(items.sumOf { it.first.qty * it.second.price }), bold = true)
+                val subtotal = items.sumOf { it.first.qty * it.second.price }
+                val sum = store.content.fees.of(subtotal, delivery)
+                if (sum.total != subtotal) SumRow(t("subtotal"), rupees(subtotal))
+                ChargeRows(sum.fee, sum.discount, t("deliveryFee"), t("discount"))
+                SumRow(t("total"), rupees(sum.total), bold = true)
                 ErrorText(error)
                 GoButton(t(NEXT[step - 1]), Modifier.fillMaxWidth(), enabled = !busy) { next() }
                 if (step > 1) LineButton(t("prevStep"), Modifier.fillMaxWidth(), enabled = !busy) { go(step - 1) }

@@ -49,6 +49,15 @@ class Content(json: JSONObject) {
         Mill(it.getDouble("lat"), it.getDouble("lng"), it.getDouble("rangeMetres"), it.getDouble("maxErrorMetres"))
     }
 
+    val fees = json.getJSONObject("mill").let { mill ->
+        val tiers = mill.getJSONArray("deliveryFees")
+        val discount = mill.getJSONObject("discount")
+        Fees(
+            (0 until tiers.length()).map { tiers.getJSONObject(it).let { t -> t.getInt("below") to t.getInt("fee") } },
+            discount.getInt("from"), discount.getInt("percent"),
+        )
+    }
+
     fun word(key: String, hi: Boolean): String = words.optJSONArray(key)?.optString(if (hi) 1 else 0) ?: key
 
     fun privacy(hi: Boolean): List<Pair<String, String>> = privacyJson.getJSONArray(if (hi) 1 else 0).let { list ->
@@ -106,6 +115,8 @@ class Store(app: Application) : AndroidViewModel(app) {
     var loadError by mutableStateOf("")
         private set
     var user by mutableStateOf<User?>(null)
+    /** The newest order the admin's screens have heard of, so they know to look again. */
+    var newestOrder by mutableStateOf(0)
     var cart by mutableStateOf(readCart())
         private set
 

@@ -60,6 +60,7 @@ fun ShopScreen() {
     val shown = store.products.filter { picked == "all" || it.category == picked }
 
     Page {
+        item { Offer() }
         item {
             Surface(shape = Rounded, color = MaterialTheme.colorScheme.secondaryContainer) {
                 Column(Modifier.fillMaxWidth()) {

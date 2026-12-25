@@ -176,7 +176,12 @@ fun OrderScreen(screen: Screen.OrderDetail) {
             add(store.t("customer") to "${order.name} · ${order.phone}")
             add(store.t("payment") to store.t(if (delivery) "cod" else "codPickup"))
         }
-        val lines = order.items.map { "${store.local(it.name, it.nameHi)}, ${it.weight} × ${it.qty}" to rupees(it.price * it.qty) }
+        // The fee and discount are listed with the items, so the saved picture has them too.
+        val lines = order.items.map { "${store.local(it.name, it.nameHi)}, ${it.weight} × ${it.qty}" to rupees(it.price * it.qty) } +
+            listOfNotNull(
+                (store.t("discount") to "−${rupees(order.discount)}").takeIf { order.discount > 0 },
+                (store.t("deliveryFee") to rupees(order.fee)).takeIf { order.fee > 0 },
+            )
         val total = store.t(if (order.status == "delivered" || order.cancelled) "total" else "toPay") to rupees(order.total)
         val code = "${BuildConfig.SHOP_URL}/admin?order=${order.number}"
 

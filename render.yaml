@@ -29,8 +29,14 @@ services:
         sync: false
       # Fill in once the app is in Play Console; see README.
       - key: ANDROID_PACKAGE
-        sync: false
+        value: in.vijaylaxmi.shop
+      # The public fingerprint of the key the app is signed with, so its links open in it.
       - key: ANDROID_CERT_SHA256
+        value: "EC:E0:61:FF:A7:16:8A:FC:CD:C8:A7:04:D4:63:CA:18:FD:2C:13:16:BB:50:12:4C:F1:F6:77:CF:31:E6:13:D2"
+      # Optional: new-order messages on Telegram; see README.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
         sync: false
       - key: ADMIN_PHONE
         sync: false

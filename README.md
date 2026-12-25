@@ -37,7 +37,7 @@
 
 ## Download the Android app
 
-**[Download VijayLaxmi.apk](https://github.com/Sri8397/vijay-laxmi-store/releases/latest/download/VijayLaxmi.apk)** (1.5 MB), for Android 8.0 or newer. [All releases](https://github.com/Sri8397/vijay-laxmi-store/releases)
+**[Download VijayLaxmi.apk](https://github.com/Sri8397/vijay-laxmi-store/releases/latest/download/VijayLaxmi.apk)** (1.7 MB), for Android 8.0 or newer. [All releases](https://github.com/Sri8397/vijay-laxmi-store/releases)
 
 1. Download the APK on your phone and open it.
 2. If Android asks, allow your browser or file manager to install unknown apps.
@@ -78,7 +78,9 @@ Then open <http://127.0.0.1:3600>. Without Turso settings the data is kept in `s
 | --- | --- |
 | **Sign-in** | Mobile number and password |
 | **Cart and checkout** | Three steps: details, payment, confirm |
-| **Delivery** | Free within 2 km of the mill, 7–8 PM. Order by 5 PM for the same day; the mill is closed on Sundays |
+| **Delivery** | Within 2 km of the mill, 7–8 PM. Order by 5 PM for the same day; the mill is closed on Sundays |
+| **Fees and offer** | Delivery costs ₹50 under ₹100 and ₹20 under ₹200, and is free from ₹200. Orders of ₹1,000 or more get 5% off. The numbers are in [`lib/mill.json`](lib/mill.json) |
+| **New-order alerts** | A Telegram message, if set up, and a notification on the admin's Android app |
 | **Location check** | Home delivery needs the phone's location, to confirm it is within range |
 | **Pickup** | Collect at the mill |
 | **Payment** | Cash on delivery or at pickup. Online payment is marked *coming soon* |
@@ -153,6 +155,19 @@ Render's free server sleeps after 15 minutes without visitors and takes about a 
 - **Photos:** the oil photos in `web/static/products` show the old price stickers. To replace one, edit the product and choose a picture from the gallery or take one.
 
 </details>
+
+## New-order alerts
+
+**Telegram** (instant, optional):
+
+1. In Telegram, message **@BotFather**, send `/newbot` and copy the token into `TELEGRAM_BOT_TOKEN` in `.env`.
+2. From the phone that should get the alerts, open the new bot and send it any message.
+3. Run `node --env-file=.env scripts/telegram_setup.js`, copy the `TELEGRAM_CHAT_ID` it prints into `.env`, and run it again to send a test message.
+4. On Render, add both values under the service's **Environment** tab.
+
+The alert is the customer's Order details picture (QR code, name, phone, address, items and money), with the order number, items and total as its caption, and **Open in app** and **Open website** buttons. If the picture cannot be sent, the caption goes alone, without the customer's details. With the Android app installed, **Open in app** and the receipt's QR code open the order in the app; for that the server needs `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256`, which `render.yaml` sets.
+
+**Android app:** the signed-in admin gets a notification for each new order. It looks every half minute while the app is open, and about every 15 minutes (6 AM to 9 PM) while it is closed, so it can be late. Those checks keep Render's free server awake, which counts against its monthly free hours.
 
 ## Android app
 

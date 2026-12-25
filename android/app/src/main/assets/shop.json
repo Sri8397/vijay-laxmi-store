@@ -73,8 +73,8 @@
    "पतरातू की हमारी मिल से ताज़ा तेल"
   ],
   "heroSub": [
-   "Cold-pressed oils in 1 L and 5 L sizes. Free home delivery within 2 km, or collect at the mill.",
-   "1 लीटर और 5 लीटर में कोल्ड-प्रेस्ड तेल। 2 किमी के भीतर मुफ़्त होम डिलीवरी, या मिल से ले जाएँ।"
+   "Cold-pressed oils in 1 L and 5 L sizes. Home delivery within 2 km, free from ₹200, or collect at the mill.",
+   "1 लीटर और 5 लीटर में कोल्ड-प्रेस्ड तेल। 2 किमी के भीतर होम डिलीवरी, ₹200 से मुफ़्त, या मिल से ले जाएँ।"
   ],
   "shopCta": [
    "Order now",
@@ -184,9 +184,33 @@
    "Proceed to checkout",
    "चेकआउट करें"
   ],
+  "deliveryFee": [
+   "Delivery fee",
+   "डिलीवरी शुल्क"
+  ],
+  "discount": [
+   "Discount",
+   "छूट"
+  ],
+  "addForFree": [
+   "Add {x} more for free delivery",
+   "मुफ़्त डिलीवरी के लिए {x} का सामान और जोड़ें"
+  ],
+  "addForOff": [
+   "Add {x} more for 5% off",
+   "5% छूट के लिए {x} का सामान और जोड़ें"
+  ],
+  "offerTitle": [
+   "5% off on orders of ₹1,000 or more",
+   "₹1,000 या अधिक के ऑर्डर पर 5% छूट"
+  ],
+  "offerSub": [
+   "Free home delivery within 2 km on orders from ₹200",
+   "₹200 से ऊपर के ऑर्डर पर 2 किमी के भीतर मुफ़्त होम डिलीवरी"
+  ],
   "cartNote": [
-   "Free delivery · Cash on Delivery available",
-   "मुफ़्त डिलीवरी · डिलीवरी पर नक़द भुगतान"
+   "Cash on Delivery available · No delivery fee for store pickup",
+   "डिलीवरी पर नक़द भुगतान · स्टोर से लेने पर डिलीवरी शुल्क नहीं"
   ],
   "checkoutTitle": [
    "Checkout",
@@ -685,8 +709,8 @@
    "FSSAI लाइसेंस"
   ],
   "freeDelivery": [
-   "Free home delivery within 2 km of the mill",
-   "मिल से 2 किमी के भीतर मुफ़्त होम डिलीवरी"
+   "Home delivery within 2 km of the mill, free from ₹200",
+   "मिल से 2 किमी के भीतर होम डिलीवरी, ₹200 से मुफ़्त"
   ],
   "slot": [
    "Daily delivery slot · 7:00 PM – 8:00 PM",
@@ -748,12 +772,16 @@
     "To take your order, deliver it and let you sign in. We do not sell this information or use it for advertising."
    ],
    [
-    "Where",
-    "On the services that host this shop and its database. Product photos may load from other websites, which see your network address. Maps open in Google Maps."
+    "Order alerts",
+    "The mill is told of each new order on Telegram, with your name, phone number, delivery address and what you ordered."
    ],
    [
     "On your phone",
     "The app keeps you signed in, to up to three accounts you add, and remembers your cart, your language and, after you sign out, your phone number on this phone."
+   ],
+   [
+    "Cookies",
+    "One cookie keeps you signed in. Your cart, your language and, after you sign out, your phone number are remembered on your own device."
    ],
    [
     "Deleting your account",
@@ -778,12 +806,16 @@
     "आपका ऑर्डर लेने, पहुँचाने और साइन इन के लिए। हम यह जानकारी न बेचते हैं, न विज्ञापन में इस्तेमाल करते हैं।"
    ],
    [
-    "कहाँ",
-    "इस दुकान और उसके डेटाबेस को चलाने वाली सेवाओं पर। कुछ उत्पाद फ़ोटो दूसरी वेबसाइटों से आती हैं, जिन्हें आपका नेटवर्क पता दिखता है। नक्शा Google Maps में खुलता है।"
+    "ऑर्डर की सूचना",
+    "हर नए ऑर्डर की सूचना मिल को Telegram पर भेजी जाती है, जिसमें आपका नाम, फ़ोन नंबर, डिलीवरी का पता और आपका ऑर्डर होता है।"
    ],
    [
     "आपके फ़ोन में",
     "ऐप आपको साइन इन रखता है (आपके जोड़े हुए तीन अकाउंट तक), और आपका कार्ट, भाषा व साइन आउट के बाद आपका फ़ोन नंबर इसी फ़ोन में याद रखता है।"
+   ],
+   [
+    "कुकी",
+    "एक कुकी आपको साइन इन रखती है। कार्ट, भाषा और साइन आउट के बाद आपका फ़ोन नंबर आपके अपने फ़ोन में याद रहता है।"
    ],
    [
     "अकाउंट हटाना",
@@ -1308,6 +1340,20 @@
   "lat": 23.634816,
   "lng": 85.2778234,
   "rangeMetres": 2000,
-  "maxErrorMetres": 500
+  "maxErrorMetres": 500,
+  "deliveryFees": [
+   {
+    "below": 100,
+    "fee": 50
+   },
+   {
+    "below": 200,
+    "fee": 20
+   }
+  ],
+  "discount": {
+   "from": 1000,
+   "percent": 5
+  }
  }
 }

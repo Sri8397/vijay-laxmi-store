@@ -3,6 +3,7 @@
   import { t, local } from "../lib/i18n.svelte.js";
   import { api } from "../lib/api.js";
   import mill from "../../../lib/mill.json";
+  import { charges, chargeRows } from "../lib/charges.js";
   import { parseAddress, joinAddress, showAddress } from "../lib/address.js";
   import { nameRules, phoneRules } from "../lib/rules.js";
   import AddressFields from "../components/AddressFields.svelte";
@@ -28,6 +29,7 @@
   let error = $state("");
   let busy = $state(false);
   const items = $derived(cartItems());
+  const sum = $derived(charges(mill, cartTotal(), form.method));
 
   const STEPS = ["stepDetails", "payment", "stepConfirm"];
   const NEXT = ["continuePay", "reviewOrder", "place"];
@@ -144,7 +146,10 @@
         {#each items as { id, qty, product } (id)}
           <p class="sum"><span>{local(product, "name")}, {product.weight} × {qty}</span><span>{rupees(product.price * qty)}</span></p>
         {/each}
-        <p class="sum sum-total"><span>{t("total")}</span><span>{rupees(cartTotal())}</span></p>
+        {#each chargeRows(sum, t, rupees) as [label, amount]}
+          <p class="sum"><span>{label}</span><span>{amount}</span></p>
+        {/each}
+        <p class="sum sum-total"><span>{t("total")}</span><span>{rupees(sum.total)}</span></p>
         {#if error}<p class="form-error" role="alert">{error}</p>{/if}
         <!-- A double click must not run on into the next step. -->
         <button class="btn btn-go" style="width: 100%; margin-top: 1rem" disabled={busy} onclick={(e) => e.detail > 1 && e.preventDefault()}>{t(NEXT[step - 1])}</button>

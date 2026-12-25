@@ -2,5 +2,10 @@
   "lat": 23.634816,
   "lng": 85.2778234,
   "rangeMetres": 2000,
-  "maxErrorMetres": 500
+  "maxErrorMetres": 500,
+  "deliveryFees": [
+    { "below": 100, "fee": 50 },
+    { "below": 200, "fee": 20 }
+  ],
+  "discount": { "from": 1000, "percent": 5 }
 }

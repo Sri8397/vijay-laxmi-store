@@ -2,6 +2,7 @@
   import { showAddress } from "../lib/address.js";
   import { t, lang, local } from "../lib/i18n.svelte.js";
   import { rupees } from "../lib/shop.svelte.js";
+  import { chargeRows } from "../lib/charges.js";
   let { order, contact = false, actions } = $props();
 
   const steps = $derived(["pending", "confirmed", order.method === "delivery" ? "out_for_delivery" : "ready", "delivered"]);
@@ -23,6 +24,9 @@
   <div class="ticket-body">
     {#each order.items as item}
       <p class="sum"><span>{local(item, "name")}, {item.weight} × {item.qty}</span><span>{rupees(item.price * item.qty)}</span></p>
+    {/each}
+    {#each chargeRows(order, t, rupees) as [label, amount]}
+      <p class="sum"><span>{label}</span><span>{amount}</span></p>
     {/each}
     <p class="sum sum-total"><span>{t("total")}</span><span>{rupees(order.total)}</span></p>
     <p class="note">

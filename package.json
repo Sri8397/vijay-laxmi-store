@@ -12,7 +12,7 @@
     "prestart": "npm run build",
     "start": "node --env-file-if-exists=.env server.js",
     "build": "vite build",
-    "test": "node scripts/test_shop.js && node scripts/test_inputs.js"
+    "test": "node scripts/test_shop.js && node scripts/test_inputs.js && node scripts/test_charges.js"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "^5.3.1",
-    "@fontsource-variable/anek-latin": "^5.3.1"
+    "@fontsource-variable/anek-latin": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1"
   }
 }

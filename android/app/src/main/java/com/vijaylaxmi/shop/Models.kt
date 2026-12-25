@@ -49,6 +49,8 @@ data class Order(
     val number: Int,
     val items: List<OrderItem>,
     val total: Int,
+    val fee: Int,
+    val discount: Int,
     val method: String,
     val name: String,
     val phone: String,
@@ -89,6 +91,8 @@ fun order(o: JSONObject): Order {
             OrderItem(i.text("id"), i.optInt("qty"), i.text("name"), i.text("name_hi"), i.text("weight"), i.optInt("price"))
         },
         total = o.optInt("total"),
+        fee = o.optInt("fee"),
+        discount = o.optInt("discount"),
         method = o.text("method"),
         name = o.text("name"),
         phone = o.text("phone"),

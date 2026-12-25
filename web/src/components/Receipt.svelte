@@ -2,6 +2,7 @@
   // One order: the code the mill scans on the left, everything about it on the right.
   import { t, lang, local } from "../lib/i18n.svelte.js";
   import { rupees, LOGO } from "../lib/shop.svelte.js";
+  import { chargeRows } from "../lib/charges.js";
   import { showAddress } from "../lib/address.js";
   import { qrArt } from "../lib/qr.js";
   import { receiptImage, download } from "../lib/receipt-image.js";
@@ -24,7 +25,11 @@
     [t("customer"), `${order.name} · ${order.phone}`],
     [t("payment"), delivery ? t("cod") : t("codPickup")],
   ]);
-  const items = $derived(order.items.map((item) => [`${local(item, "name")}, ${item.weight} × ${item.qty}`, rupees(item.price * item.qty)]));
+  // The fee and discount are listed with the items, so the saved picture has them too.
+  const items = $derived([
+    ...order.items.map((item) => [`${local(item, "name")}, ${item.weight} × ${item.qty}`, rupees(item.price * item.qty)]),
+    ...chargeRows(order, t, rupees),
+  ]);
   const total = $derived([t(order.status === "delivered" || cancelled ? "total" : "toPay"), rupees(order.total)]);
 
   let failed = $state(false);

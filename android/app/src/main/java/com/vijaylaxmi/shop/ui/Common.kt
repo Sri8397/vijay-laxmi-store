@@ -1,6 +1,7 @@
 package com.vijaylaxmi.shop.ui
 
 import android.content.Context
+import com.vijaylaxmi.shop.rupees
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -167,6 +168,22 @@ fun SumRow(left: String, right: String, bold: Boolean = false) = Row(Modifier.fi
     val weight = if (bold) FontWeight.Bold else FontWeight.Normal
     Text(left, Modifier.weight(1f), fontWeight = weight)
     Text(right, fontWeight = weight)
+}
+
+/** The lines between the items and the total.  Older orders have neither. */
+@Composable
+fun ChargeRows(fee: Int, discount: Int, feeLabel: String, discountLabel: String) {
+    if (discount > 0) SumRow(discountLabel, "−${rupees(discount)}")
+    if (fee > 0) SumRow(feeLabel, rupees(fee))
+}
+
+/** The shop's offer, shown where people start shopping. */
+@Composable
+fun Offer() = Surface(Modifier.fillMaxWidth(), shape = Rounded, color = Mustard, contentColor = Color(0xFF221B16)) {
+    Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(t("offerTitle"), fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center)
+        Text(t("offerSub"), textAlign = TextAlign.Center)
+    }
 }
 
 @Composable

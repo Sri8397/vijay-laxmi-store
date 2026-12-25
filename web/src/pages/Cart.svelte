@@ -3,8 +3,13 @@
   import { link } from "../lib/router.svelte.js";
   import { t, local } from "../lib/i18n.svelte.js";
   import { catalog, cartItems, cartTotal, setQty, rupees } from "../lib/shop.svelte.js";
+  import mill from "../../../lib/mill.json";
+  import { charges, chargeRows, nudge } from "../lib/charges.js";
 
   const items = $derived(cartItems());
+  // Shown as a delivery, which is what checkout starts with.
+  const sum = $derived(charges(mill, cartTotal(), "delivery"));
+  const more = $derived(nudge(mill, cartTotal(), "delivery"));
 </script>
 
 <div class="wrap">
@@ -38,7 +43,11 @@
       </ul>
       <aside class="card">
         <p class="sum"><span>{t("subtotal")}</span><span>{rupees(cartTotal())}</span></p>
-        <p class="sum sum-total"><span>{t("total")}</span><span>{rupees(cartTotal())}</span></p>
+        {#each chargeRows(sum, t, rupees) as [label, amount]}
+          <p class="sum"><span>{label}</span><span>{amount}</span></p>
+        {/each}
+        <p class="sum sum-total"><span>{t("total")}</span><span>{rupees(sum.total)}</span></p>
+        {#if more}<p class="nudge">{t(more[0]).replace("{x}", rupees(more[1]))}</p>{/if}
         <p class="note">{t("cartNote")}</p>
         <a class="btn btn-go" style="width: 100%; margin-top: 1rem" href="/checkout" use:link>{t("checkout")}</a>
       </aside>

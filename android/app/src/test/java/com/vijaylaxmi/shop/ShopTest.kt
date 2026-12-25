@@ -9,6 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.time.Instant
 
 class ShopTest {
     @Test
@@ -69,6 +70,28 @@ class ShopTest {
     }
 
     /** The app's calls against the real server, started here on an empty database. */
+    @Test
+    fun feesAndAlerts() {
+        val fees = Fees(listOf(100 to 50, 200 to 20), 1000, 5)
+        assertEquals(Charges(50, 0, 149), fees.of(99, delivery = true))
+        assertEquals(Charges(20, 0, 120), fees.of(100, delivery = true))
+        assertEquals(Charges(0, 0, 200), fees.of(200, delivery = true))
+        assertEquals(Charges(0, 63, 1187), fees.of(1250, delivery = true))
+        assertEquals(Charges(0, 0, 60), fees.of(60, delivery = false))
+        assertEquals("addForFree" to 40, fees.nudge(160, delivery = true))
+        assertEquals("addForOff" to 40, fees.nudge(960, delivery = true))
+        assertNull(fees.nudge(1000, delivery = true))
+
+        fun order(number: Int, status: String) =
+            Order("o$number", number, emptyList(), 100, 0, 0, "pickup", "", "", "", "", "", status, "")
+        val orders = listOf(order(1003, "pending"), order(1002, "cancelled"), order(1001, "pending"))
+        assertEquals(emptyList<Order>(), newOrders(orders, -1)) // the first look only notes where things stand
+        assertEquals(listOf(1003), newOrders(orders, 1001).map { it.number })
+        assertEquals(listOf(1001, 1003), newOrders(orders, 0).map { it.number })
+        assertEquals(true, alertHours(Instant.parse("2026-12-25T00:30:00Z"))) // 6 AM in India
+        assertEquals(false, alertHours(Instant.parse("2026-12-25T15:30:00Z"))) // 9 PM
+    }
+
     @Test
     fun keepsAccounts() {
         fun account(id: String, admin: Boolean = false) = Account(id, "Name $id", "987650000$id", admin, "vl_session=$id")

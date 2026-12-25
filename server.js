@@ -11,12 +11,19 @@ const { placeOrder, setStatus, listOrders } = require("./lib/orders");
 const { cleanPhoto, savePhoto, readPhoto, dropPhoto } = require("./lib/photos");
 const { productReviews, saveReview, removeReview } = require("./lib/reviews");
 const { pageInfo, withPageInfo, sitemap, robots } = require("./lib/page-info");
+const { createOrderAlert } = require("./lib/telegram");
 
 const PORT = Number(process.env.PORT) || 3600;
 // A hosted copy needs HOST=0.0.0.0; on its own the server is for this computer only.
 const HOST = process.env.HOST || "127.0.0.1";
 const SITE_URL = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || `http://${HOST}:${PORT}`).replace(/\/+$/, "");
 const SECURE = SITE_URL.startsWith("https://");
+const orderAlert = createOrderAlert({
+  token: process.env.TELEGRAM_BOT_TOKEN,
+  chatId: process.env.TELEGRAM_CHAT_ID,
+  api: process.env.TELEGRAM_API_URL, // only the tests point this elsewhere
+  siteUrl: SITE_URL,
+});
 const DIST_DIR = path.join(__dirname, "dist");
 const SAVED_DIR = path.resolve(__dirname, process.env.SAVED_DIR || "saved");
 
@@ -177,10 +184,12 @@ on("DELETE", "/account", "user", async ({ body, req, res, user }) => {
 
 on("GET", "/orders", "user", ({ user }) => listOrders(db, user.id));
 
-on("POST", "/orders", "user", ({ body, user }) => {
+on("POST", "/orders", "user", async ({ body, user }) => {
   if (user.role === "admin") throw new HttpError(403, "The admin account cannot place orders.");
   limit(`order ${user.id}`, 20, 60);
-  return placeOrder(db, user, body);
+  const order = await placeOrder(db, user, body);
+  orderAlert.send(order); // not awaited: the customer does not wait for Telegram
+  return order;
 });
 
 on("POST", "/orders/:id/cancel", "user", ({ user, id }) =>
@@ -346,10 +355,27 @@ const activeProducts = () => listProducts(db, { onlyActive: true }).catch(() => 
 
 const APP_PATHS = /^\/(|shop|cart|contact|privacy|login|register|checkout|orders|profile|admin|admin\/orders|admin\/products|admin\/customers|products\/[^/]+)$/;
 
+/**
+ * Where the alert's "Open in app" button lands if the phone has not already opened the app:
+ * a link that asks for the app by name, and goes to the website when it is not there.
+ */
+function openPage(number) {
+  const website = `${SITE_URL}/admin/orders?order=${number}`;
+  const app = `intent://${new URL(SITE_URL).host}/open?order=${number}#Intent;scheme=https;package=in.vijaylaxmi.shop;S.browser_fallback_url=${encodeURIComponent(website)};end`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Order #${number}</title>
+<style>body{font:18px system-ui,sans-serif;max-width:22rem;margin:3rem auto;padding:0 1rem;text-align:center}a{display:block;margin:1rem 0;padding:.9rem;border-radius:10px;border:2px solid #221b16;color:#221b16;text-decoration:none;font-weight:600}a.app{background:#f2b705;border-color:#f2b705}</style>
+<h1>Order #${number}</h1><a class="app" href="${app}">Open in app</a><a href="${website}">Open website</a></html>`;
+}
+
 async function pages(req, res, pathname) {
   if (req.method !== "GET" && req.method !== "HEAD") return send(req, res, 405, "text/plain", Buffer.from("Method not allowed"));
   if (pathname === "/.well-known/assetlinks.json" && ANDROID_APP.length) {
     return send(req, res, 200, "application/json", Buffer.from(JSON.stringify(ANDROID_APP)));
+  }
+  if (pathname === "/open") {
+    // Digits only: the number is written into the page.
+    const number = /[?&]order=(\d{1,9})(?:&|$)/.exec(req.url)?.[1];
+    if (number) return send(req, res, 200, TYPES[".html"], Buffer.from(openPage(number)));
   }
   if (pathname.startsWith("/photos/")) {
     const photo = await readPhoto(db, pathname);
@@ -409,6 +435,7 @@ async function start() {
     console.log("No admin yet: set ADMIN_PHONE and ADMIN_PASSWORD to use the dashboard.");
   }
   if (ADMIN_EMAIL && !ADMIN_PHONE) console.log("ADMIN_EMAIL is no longer used: put ADMIN_PHONE in its place.");
+  if (orderAlert.on) console.log("New orders are sent to the mill on Telegram.");
   server.listen(PORT, HOST, () =>
     console.log(`Vijay Laxmi shop on http://${HOST}:${PORT}, ${TURSO_URL ? "Turso database" : "local database file"}`)
   );
