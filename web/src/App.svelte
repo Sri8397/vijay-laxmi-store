@@ -5,6 +5,7 @@
   import { session, loadProducts, loadSession, isAdmin } from "./lib/shop.svelte.js";
   import Header from "./components/Header.svelte";
   import Footer from "./components/Footer.svelte";
+  import Offer from "./components/Offer.svelte";
   import Home from "./pages/Home.svelte";
   import Shop from "./pages/Shop.svelte";
   import Product from "./pages/Product.svelte";
@@ -32,6 +33,7 @@
 </script>
 
 <a class="skip" href="#main">Skip to content</a>
+<Offer href={route.path === "/" ? "/shop" : undefined} />
 <Header />
 {#if route.path === "/admin" || route.path.startsWith("/admin/")}
 <main id="main" class="page"><AdminApp /></main>

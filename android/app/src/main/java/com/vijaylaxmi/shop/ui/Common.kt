@@ -1,5 +1,6 @@
 package com.vijaylaxmi.shop.ui
 
+import androidx.compose.foundation.layout.statusBarsPadding
 import android.content.Context
 import com.vijaylaxmi.shop.rupees
 import android.content.Intent
@@ -177,12 +178,12 @@ fun ChargeRows(fee: Int, discount: Int, feeLabel: String, discountLabel: String)
     if (fee > 0) SumRow(feeLabel, rupees(fee))
 }
 
-/** The shop's offer, shown where people start shopping. */
+/** The shop's offer, a thin strip above the header on every screen. */
 @Composable
-fun Offer() = Surface(Modifier.fillMaxWidth(), shape = Rounded, color = Mustard, contentColor = Color(0xFF221B16)) {
-    Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(t("offerTitle"), fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center)
-        Text(t("offerSub"), textAlign = TextAlign.Center)
+fun Offer() = Surface(Modifier.fillMaxWidth(), color = Mustard, contentColor = Color(0xFF221B16)) {
+    Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(t("offerTitle"), fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
+        Text(t("offerSub"), fontSize = 12.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
     }
 }
 
@@ -257,6 +258,7 @@ private fun lineIcon(name: String, d: String) = ImageVector.Builder(name, 24.dp,
     strokeLineJoin = StrokeJoin.Round,
 ).build()
 
+val RefreshArrow = lineIcon("refresh", "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7")
 private val Eye = lineIcon("eye", EYE)
 private val EyeOff = lineIcon("eye-off", "$EYE M4,4L20,20")
 

@@ -35,6 +35,8 @@
   // The standard text for this oil, which the boxes start with.
   const standard = $derived(standardBoxes(editing?.id));
   const own = $derived(typedBoxes(editing?.info ?? {}, standard));
+  // The standard link is not offered as the source of figures the admin has changed.
+  const source = $derived((own.rows || own.rows_hi) && editing?.info.source === standard.source ? "" : (editing?.info.source ?? ""));
   let managing = $state(false);
   let deleting = $state(false);
   let busy = $state("");
@@ -151,9 +153,7 @@
             <label class="field wide"><span>Good to know{language}, one point per line</span><textarea bind:value={editing.info[`points${end}`]} maxlength="600" lang={end ? "hi" : null} use:maxLines={6}></textarea><small class="count">{(editing.info[`points${end}`] ?? "").length} / 600</small></label>
             <label class="field wide"><span>Please note{language} (allergy or storage)</span><textarea bind:value={editing.info[`note${end}`]} maxlength="400" lang={end ? "hi" : null}></textarea><small class="count">{(editing.info[`note${end}`] ?? "").length} / 400</small></label>
           {/each}
-          {#if own.rows || own.rows_hi}
-            <label class="field wide"><span>Where your figures are from (link, optional)</span><input type="url" bind:value={editing.info.source} maxlength="300" placeholder="https://" pattern="https://.*" /><small>Customers see it as a Source link under the table.</small></label>
-          {/if}
+          <label class="field wide"><span>Source link (optional)</span><input type="url" value={source} oninput={(event) => (editing.info.source = event.currentTarget.value)} maxlength="300" placeholder="https://" pattern="https://.*" /><small>Customers see it as a Source link under the nutrition table.</small></label>
         </div>
       </div>
       {#if error}<p class="form-error editor-error" role="alert">{error}</p>{/if}

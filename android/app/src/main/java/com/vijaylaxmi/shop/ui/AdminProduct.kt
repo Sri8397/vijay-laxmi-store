@@ -205,10 +205,10 @@ private fun Editor(product: Product) {
             box("uses", "Best for", 200)
             box("note", "Please note", 400, lines = 2, hint = "Allergy or storage")
         }
-        // Only figures you typed need a source; the standard ones have their own.
-        if (typedBoxes(facts, standard).let { "rows" in it || "rows_hi" in it }) {
-            Field("Where your figures are from (link, optional)", facts["source"].orEmpty(), { facts = HashMap(facts).apply { put("source", it) } }, 300, KeyboardType.Uri)
-        }
+        // The standard link is not offered as the source of figures the admin has changed.
+        val ownFigures = typedBoxes(facts, standard).let { "rows" in it || "rows_hi" in it }
+        val source = facts["source"].orEmpty().takeUnless { ownFigures && it == standard["source"] }.orEmpty()
+        Field("Source link (optional)", source, { facts = HashMap(facts).apply { put("source", it) } }, 300, KeyboardType.Uri)
         ErrorText(error)
         GoButton(if (busy) "Saving…" else "Save", Modifier.fillMaxWidth(), enabled = !busy) { save() }
         if (product.ordered > 0) {

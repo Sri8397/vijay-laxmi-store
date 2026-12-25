@@ -74,9 +74,9 @@
   {:else if tab === "customers"}
   <AdminCustomers {customers} {change} reload={load} {updated} {error} />
   {:else}
+  {#if wanted}<a class="text-btn back" href="/admin/orders" use:link>‹ Orders</a>{/if}
   <div class="head">
     <h1>{wanted ? "Order details" : "Orders"}</h1>
-    {#if wanted}<a class="text-btn" href="/admin/orders" use:link>‹ Orders</a>{/if}
     <div class="head-tools">
       {#if !wanted && orders?.length}<div class="chips"><OrderTabs {list} /></div>{/if}
       <RefreshButton reload={load} {updated} />

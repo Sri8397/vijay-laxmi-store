@@ -41,9 +41,9 @@
 </script>
 
 <div class="wrap">
+  {#if shown}<a class="text-btn back" href="/orders" use:link>‹ {t("myOrders")}</a>{/if}
   <div class="head">
     <h1>{t(shown ? "orderDetails" : "myOrders")}</h1>
-    {#if shown}<a class="text-btn" href="/orders" use:link>‹ {t("myOrders")}</a>{/if}
     {#if !shown && orders?.length}
       <div class="chips"><OrderTabs {list} /></div>
     {/if}

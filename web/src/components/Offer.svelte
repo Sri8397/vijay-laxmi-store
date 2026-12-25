@@ -1,5 +1,5 @@
 <script>
-  // The shop's offer, shown where people start shopping.  With `href` it leads there.
+  // The shop's offer, a thin strip above the header on every page. With `href` it leads there.
   import { link } from "../lib/router.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
   let { href } = $props();

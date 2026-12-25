@@ -106,7 +106,7 @@ export function factsFor(product, hindi) {
     rows,
     basis: typed("basis") || (ownRows.length ? pick(PER_100) : pick(standard?.basis)),
     typical: !ownRows.length && rows.length > 0, // the footnote is about the standard figures only
-    source: ownRows.length ? (own.source ?? "") : (standard?.source ?? ""),
+    source: own.source || (ownRows.length ? "" : (standard?.source ?? "")), // the standard link says nothing about other figures
     points: ownPoints.length ? ownPoints : (standard?.points ?? []).map(pick),
     uses: typed("uses") || pick(standard?.uses),
     note: typed("note") || pick(standard?.note),
@@ -126,6 +126,7 @@ export function standardBoxes(id) {
     boxes[`uses${end}`] = standard.uses[i];
     boxes[`note${end}`] = standard.note[i];
   }
+  if (standard.source) boxes.source = standard.source;
   return boxes;
 }
 

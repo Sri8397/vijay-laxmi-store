@@ -1,5 +1,12 @@
 package com.vijaylaxmi.shop.ui
 
+import java.util.Locale
+import java.util.Date
+import java.text.SimpleDateFormat
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,7 +59,7 @@ private const val PAGE = 20
 const val LOW_STOCK = 10
 
 /** What the server last sent; `value` is null while it loads. */
-class Loaded<T>(val value: T?, val error: String, val reload: () -> Unit)
+class Loaded<T>(val value: T?, val error: String, val reload: () -> Unit, val updated: Long = 0)
 
 @Composable
 fun <T> rememberLoaded(load: Api.() -> T): Loaded<T> {
@@ -60,21 +67,23 @@ fun <T> rememberLoaded(load: Api.() -> T): Loaded<T> {
     var value by remember { mutableStateOf<T?>(null) }
     var error by remember { mutableStateOf("") }
     var version by remember { mutableStateOf(0) }
+    var updated by remember { mutableStateOf(0L) }
     LaunchedEffect(store.user?.id, version) {
         if (store.user?.isAdmin != true) return@LaunchedEffect
         try {
             value = store.io(load)
             error = ""
+            updated = System.currentTimeMillis()
         } catch (e: ApiError) {
             error = e.message.orEmpty()
         }
     }
-    return Loaded(value, error) { version++ }
+    return Loaded(value, error, { version++ }, updated)
 }
 
 /** A title with Refresh beside it, then the screen; only the admin gets past. */
 @Composable
-fun AdminPage(title: String, reload: (() -> Unit)? = null, error: String = "", content: LazyListScope.() -> Unit) {
+fun AdminPage(title: String, reload: (() -> Unit)? = null, error: String = "", updated: Long = 0, content: LazyListScope.() -> Unit) {
     val store = LocalStore.current
     Page {
         if (store.user?.isAdmin != true) {
@@ -82,9 +91,14 @@ fun AdminPage(title: String, reload: (() -> Unit)? = null, error: String = "", c
             return@Page
         }
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Title(title, Modifier.weight(1f))
-                if (reload != null) LinkButton("Refresh", onClick = reload)
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Title(title, Modifier.weight(1f))
+                    if (reload != null) OutlinedIconButton(reload, Modifier.size(40.dp), shape = Rounded) {
+                        Icon(RefreshArrow, "Refresh", Modifier.size(20.dp))
+                    }
+                }
+                if (updated > 0) Note("Updated " + SimpleDateFormat("h:mm:ss a", Locale("en", "IN")).format(Date(updated)))
             }
         }
         if (error.isNotEmpty()) item {
@@ -109,7 +123,7 @@ fun AdminOrdersScreen() {
     val showActive = picked ?: active.isNotEmpty()
     val shown = if (showActive) active else past
 
-    AdminPage("Orders", orders.reload, orders.error) {
+    AdminPage("Orders", orders.reload, orders.error, orders.updated) {
         when {
             all == null -> if (orders.error.isEmpty()) item { Loading("Loading") }
             all.isEmpty() -> item { Empty("No orders yet.") }
@@ -152,6 +166,12 @@ private fun AdminOrderRow(order: Order) {
     }
 }
 
+@Composable
+private fun Named(label: String, value: String) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Note(label, Modifier.width(104.dp).alignByBaseline())
+    Text(value, Modifier.weight(1f).alignByBaseline())
+}
+
 private val MOVE = mapOf(
     "confirmed" to "Confirm", "out_for_delivery" to "Send out",
     "ready" to "Ready for pickup", "delivered" to "Mark completed",
@@ -184,7 +204,7 @@ fun AdminOrderScreen(number: Int) {
         }
     }
 
-    AdminPage("Order #$number", orders.reload, orders.error) {
+    AdminPage("Order #$number", orders.reload, orders.error, orders.updated) {
         if (order == null) {
             if (orders.error.isEmpty()) item { if (orders.value == null) Loading("Loading") else Empty("No order #$number.") }
             return@AdminPage
@@ -194,19 +214,19 @@ fun AdminOrderScreen(number: Int) {
                 Pill(t(order.status))
                 if (!order.cancelled) Note(stepsOf(order).joinToString("  →  ") { store.t(it) })
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                for (item in order.items) SumRow("${item.name}, ${item.weight} × ${item.qty}", rupees(item.price * item.qty))
+                for (item in order.items) SumRow("${item.name}, ${item.weight} ×\u00a0${item.qty}", rupees(item.price * item.qty))
                 ChargeRows(order.fee, order.discount, "Delivery fee", "Discount")
                 SumRow("Total", rupees(order.total), bold = true)
+                Note("${day(order.created, store.hindi)} · ${t(order.method)}")
+                if (order.delivery && order.deliveryDate.isNotEmpty()) Note("Deliver ${day(order.deliveryDate, store.hindi)}, 7–8 PM")
             }
         }
         item {
             Panel {
-                Text(order.name, fontWeight = FontWeight.SemiBold)
-                Note("${day(order.created, store.hindi)} · ${t(order.method)}")
-                if (order.delivery) {
-                    Text(showAddress(order.address))
-                    if (order.deliveryDate.isNotEmpty()) Note("Deliver ${day(order.deliveryDate, store.hindi)}, 7–8 PM")
-                }
+                Heading("Customer details")
+                Named("Full name", order.name)
+                Named("Phone number", order.phone)
+                if (order.delivery) Named("Address", showAddress(order.address))
                 if (order.notes.isNotEmpty()) Note(order.notes)
                 LineButton("Call ${order.phone}", Modifier.fillMaxWidth()) { context.view("tel:${order.phone}") }
             }
@@ -271,18 +291,17 @@ fun AdminProductsScreen() {
         }
     }
 
-    AdminPage("Products", { products.reload(); store.loadProducts() }, products.error) {
+    AdminPage("Products", { products.reload(); store.loadProducts() }, products.error, products.updated) {
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LineButton("Categories", Modifier.weight(1f)) { store.open(Screen.AdminCategories) }
-                GoButton("+ Add product", Modifier.weight(1f)) { store.open(Screen.AdminProduct("")) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LineButton("Categories", Modifier.height(40.dp)) { store.open(Screen.AdminCategories) }
+                GoButton("+ Add product", Modifier.height(40.dp)) { store.open(Screen.AdminProduct("")) }
             }
         }
         if (all == null) {
             if (products.error.isEmpty()) item { Loading("Loading") }
             return@AdminPage
         }
-        item { Field("Search products", search, { search = it }, 80) }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (f in filters) {
@@ -290,6 +309,7 @@ fun AdminProductsScreen() {
                 }
             }
         }
+        item { Field("Search products", search, { search = it }, 80) }
         item { ErrorText(error) }
         if (listed.isEmpty()) item { Empty("No products match.") }
         items(listed, key = { it.id }) { product ->
@@ -331,7 +351,7 @@ fun AdminCustomersScreen() {
     val all = customers.value
     val listed = all.orEmpty().filter { "${it.name} ${it.phone}".contains(search.trim(), ignoreCase = true) }
 
-    AdminPage("Customers", customers.reload, customers.error) {
+    AdminPage("Customers", customers.reload, customers.error, customers.updated) {
         when {
             all == null -> if (customers.error.isEmpty()) item { Loading("Loading") }
             all.isEmpty() -> item { Empty("No customers yet.") }

@@ -219,7 +219,7 @@ fun standardBoxes(standard: JSONObject?): Map<String, String> {
             "uses$end" to standard.getJSONArray("uses").getString(i),
             "note$end" to standard.getJSONArray("note").getString(i),
         )
-    }.toMap()
+    }.toMap() + listOf("source" to standard.optString("source")).filter { it.second.isNotEmpty() }
 }
 
 /** What the form opens with: the admin's own text, and the standard text in the rest. */
@@ -274,7 +274,8 @@ fun factsFor(own: Map<String, String>, standard: JSONObject?, hindi: Boolean): F
             if (ownRows.isEmpty()) pick("basis") else if (hindi) "प्रति 100 ग्राम" else "Per 100 g"
         },
         typical = ownRows.isEmpty() && rows.isNotEmpty(),
-        source = if (ownRows.isEmpty()) standard?.optString("source").orEmpty() else own["source"].orEmpty(),
+        // The standard link says nothing about other figures.
+        source = own["source"].orEmpty().ifEmpty { if (ownRows.isEmpty()) standard?.optString("source").orEmpty() else "" },
         points = points,
         uses = typed("uses").ifEmpty { pick("uses") },
         note = typed("note").ifEmpty { pick("note") },

@@ -1,5 +1,7 @@
 package com.vijaylaxmi.shop.ui
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Column
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -61,13 +63,13 @@ fun ShopApp(store: Store) = CompositionLocalProvider(LocalStore provides store) 
         SideEffect {
             (view.context as? android.app.Activity)?.window?.let { window ->
                 WindowCompat.getInsetsController(window, view).apply {
-                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightStatusBars = true // over the mustard offer strip
                     isAppearanceLightNavigationBars = !dark
                 }
             }
         }
         BackHandler(enabled = store.stack.size > 1) { store.back() }
-        Scaffold(topBar = { Header() }, bottomBar = { Tabs() }) { inside ->
+        Scaffold(topBar = { Column { Offer(); Header() } }, bottomBar = { Tabs() }) { inside ->
             Box(Modifier.fillMaxSize().padding(inside).consumeWindowInsets(inside).imePadding()) {
                 // Each screen keeps its scroll position while another is on top of it.
                 val kept = rememberSaveableStateHolder()
@@ -116,6 +118,7 @@ private fun Header() {
     val store = LocalStore.current
     val dark = isDark()
     TopAppBar(
+        windowInsets = WindowInsets(0), // the offer above keeps clear of the status bar
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         navigationIcon = {
             if (store.stack.size > 1) {

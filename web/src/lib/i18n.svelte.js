@@ -98,6 +98,7 @@ const TEXT = {
   when: ["When", "कब"],
   where: ["Where", "कहाँ"],
   customer: ["Customer", "ग्राहक"],
+  customerDetails: ["Customer details", "ग्राहक का विवरण"],
   useLocation: ["Use my location", "मेरी लोकेशन लें"],
   locateAgain: ["Check again", "फिर जाँचें"],
   locating: ["Finding you…", "लोकेशन ढूँढ रहे हैं…"],

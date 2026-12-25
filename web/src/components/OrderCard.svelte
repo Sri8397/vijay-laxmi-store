@@ -34,7 +34,12 @@
       {#if order.deliveryDate} · {t("deliveryOn")} {day(order.deliveryDate)}, 7–8 PM{/if}
     </p>
     {#if contact}
-      <p><b>{order.name}</b> · <a href="tel:{order.phone}">{order.phone}</a>{#if order.address} · {showAddress(order.address)}{/if}</p>
+      <h4 class="buyer-title">{t("customerDetails")}</h4>
+      <dl class="buyer">
+        <dt>{t("name")}</dt><dd><b>{order.name}</b></dd>
+        <dt>{t("phone")}</dt><dd><a href="tel:{order.phone}">{order.phone}</a></dd>
+        {#if order.address}<dt>{t("address")}</dt><dd>{showAddress(order.address)}</dd>{/if}
+      </dl>
       {#if order.notes}<p class="note">{order.notes}</p>{/if}
     {/if}
   </div>

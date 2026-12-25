@@ -1,6 +1,5 @@
 <script>
   import ProductCard from "../components/ProductCard.svelte";
-  import Offer from "../components/Offer.svelte";
   import { route, link } from "../lib/router.svelte.js";
   import { t, local } from "../lib/i18n.svelte.js";
   import { catalog, loadProducts } from "../lib/shop.svelte.js";
@@ -24,7 +23,6 @@
     </nav>
     {/if}
   </div>
-  <Offer />
 
   {#if catalog.error && !catalog.loaded}
     <div class="state">
